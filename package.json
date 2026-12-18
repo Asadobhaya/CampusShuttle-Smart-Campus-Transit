@@ -1,0 +1,24 @@
+{
+  "name": "campus-shuttle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CampusShuttle — Smart Campus & Faizabad Commute Tracker (IST Islamabad, Team Khaksar)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix client install && npm --prefix server install",
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,green \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start": "npm --prefix server start",
+    "build": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "seed:reset": "npm --prefix server run seed:reset",
+    "test": "npm --prefix server test",
+    "lint": "npm --prefix client run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

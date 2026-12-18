@@ -1,0 +1,227 @@
+{
+  "info": {
+    "_postman_id": "c7a61b12-8b9f-4e6a-9d90-campusshuttle01",
+    "name": "CampusShuttle API (IST Islamabad — Team Khaksar)",
+    "description": "REST API collection for CampusShuttle MERN backend. Uses cookie-based JWT (cs_token) or Bearer token variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "routeId", "value": "" },
+    { "key": "stopId", "value": "" },
+    { "key": "shuttleId", "value": "" },
+    { "key": "tripId", "value": "" },
+    { "key": "checkInId", "value": "" },
+    { "key": "alertId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ali Haider\",\n  \"email\": \"ali.test@ist.edu.pk\",\n  \"password\": \"StudentPass#2025\",\n  \"registrationNumber\": \"240201065\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "POST Login (Demo Student / Driver / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"maaz.student@ist.edu.pk\",\n  \"password\": \"IstStudent#2025\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "GET Current User (/me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "GET Demo Accounts (Dev Only)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/demo-accounts" }
+        },
+        {
+          "name": "POST Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Routes, Stops & Schedules",
+      "item": [
+        { "name": "GET Routes", "request": { "method": "GET", "url": "{{baseUrl}}/routes" } },
+        { "name": "GET Stops", "request": { "method": "GET", "url": "{{baseUrl}}/stops" } },
+        {
+          "name": "GET Schedules (Filtered)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/schedules?shift=MORNING_TO_IST"
+          }
+        },
+        {
+          "name": "POST Create Stop (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Airport Chowk (Approx. Demo)\",\n  \"code\": \"AIRPORT-DEMO\",\n  \"sector\": \"Expressway\",\n  \"lat\": 33.612,\n  \"lng\": 73.11,\n  \"coordinateSource\": \"APPROXIMATE_DEMO\",\n  \"coordinateSourceUrl\": \"Approximate demo coordinate\"\n}"
+            },
+            "url": "{{baseUrl}}/stops"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shuttles & Seat Alert",
+      "item": [
+        { "name": "GET Shuttles", "request": { "method": "GET", "url": "{{baseUrl}}/shuttles" } },
+        {
+          "name": "GET Shuttle Occupancy History",
+          "request": { "method": "GET", "url": "{{baseUrl}}/occupancy/shuttle/{{shuttleId}}/history" }
+        },
+        {
+          "name": "POST Student Seat Alert Report (Unverified)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shuttleId\": \"{{shuttleId}}\",\n  \"occupancy\": \"MODERATE\",\n  \"note\": \"A few seats left at Faizabad\"\n}"
+            },
+            "url": "{{baseUrl}}/occupancy/report"
+          }
+        },
+        {
+          "name": "PATCH Official Occupancy (Assigned DRIVER / ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"occupancy\": \"FULL\",\n  \"note\": \"Full leaving Koral\"\n}"
+            },
+            "url": "{{baseUrl}}/shuttles/{{shuttleId}}/occupancy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trips, Check-Ins & Driver Directory",
+      "item": [
+        { "name": "GET Active Trips", "request": { "method": "GET", "url": "{{baseUrl}}/trips/active" } },
+        {
+          "name": "POST Start Trip (DRIVER / ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"trackingMode\": \"LIVE_GPS\"\n}" },
+            "url": "{{baseUrl}}/trips/start"
+          }
+        },
+        {
+          "name": "POST Update Live GPS Location (DRIVER / ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 33.6646357,\n  \"lng\": 73.0870702,\n  \"heading\": 145,\n  \"speedKmh\": 42\n}"
+            },
+            "url": "{{baseUrl}}/trips/{{tripId}}/location"
+          }
+        },
+        { "name": "POST End Trip", "request": { "method": "POST", "url": "{{baseUrl}}/trips/{{tripId}}/end" } },
+        { "name": "GET My Check-Ins (STUDENT)", "request": { "method": "GET", "url": "{{baseUrl}}/checkins/my" } },
+        {
+          "name": "POST Create Check-In (STUDENT)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"stopId\": \"{{stopId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/checkins"
+          }
+        },
+        {
+          "name": "PATCH Cancel Check-In (STUDENT)",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/checkins/{{checkInId}}/cancel" }
+        },
+        {
+          "name": "GET Driver Route Check-Ins (DRIVER / ADMIN)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/checkins/driver" }
+        },
+        { "name": "GET Driver Directory", "request": { "method": "GET", "url": "{{baseUrl}}/drivers/directory" } }
+      ]
+    },
+    {
+      "name": "Alerts, Notifications & Admin Console",
+      "item": [
+        { "name": "GET Alerts", "request": { "method": "GET", "url": "{{baseUrl}}/alerts" } },
+        {
+          "name": "POST Create Alert (DRIVER / ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Slow traffic near Koral\",\n  \"message\": \"Expect 10 minute delay on Expressway.\",\n  \"category\": \"TRAFFIC\",\n  \"severity\": \"WARNING\",\n  \"affectedRoute\": \"{{routeId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/alerts"
+          }
+        },
+        { "name": "PATCH Resolve Alert", "request": { "method": "PATCH", "url": "{{baseUrl}}/alerts/{{alertId}}/resolve" } },
+        { "name": "GET Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "GET Admin Stats (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/stats" } },
+        { "name": "GET Admin Users (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        {
+          "name": "PATCH Approve Driver (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"APPROVED\"\n}" },
+            "url": "{{baseUrl}}/admin/users/{{userId}}/approve-driver"
+          }
+        },
+        { "name": "GET Delay Logs (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/delay-logs?page=1&limit=15" } },
+        { "name": "GET Export Delay Logs CSV (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/delay-logs/export.csv" } },
+        { "name": "GET Simulation Status (ADMIN)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/simulation/status" } },
+        {
+          "name": "POST Start Demo Simulation (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shuttleId\": \"{{shuttleId}}\",\n  \"routeId\": \"{{routeId}}\",\n  \"speedMultiplier\": 2\n}"
+            },
+            "url": "{{baseUrl}}/admin/simulation/start"
+          }
+        },
+        { "name": "POST Stop Demo Simulation (ADMIN)", "request": { "method": "POST", "url": "{{baseUrl}}/admin/simulation/{{tripId}}/stop" } }
+      ]
+    }
+  ]
+}
