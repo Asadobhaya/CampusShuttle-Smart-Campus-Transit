@@ -1,69 +1,102 @@
 export default function StaticHeroSvg() {
   return (
     <svg
-      viewBox="0 0 460 220"
-      className="w-100 h-auto rounded border"
+      viewBox="0 0 520 240"
+      className="w-100 h-auto rounded-3 border"
       style={{
-        background: 'linear-gradient(145deg, #142B4A 0%, #203F64 100%)',
-        borderColor: 'var(--cs-border)',
+        background: 'linear-gradient(155deg, #142B4A 0%, #203F64 100%)',
+        borderColor: 'rgba(34, 211, 238, 0.25)',
       }}
       role="img"
-      aria-label="Illustration of CampusShuttle corridor connecting Faizabad, Expressway stops, and IST Campus"
+      aria-label="Vector schematic of CampusShuttle corridor connecting Faizabad, Expressway stops, and IST Campus"
     >
-      {/* Subtle coordinate grid */}
-      <g stroke="rgba(34, 211, 238, 0.14)" strokeWidth="1">
-        <line x1="0" y1="55" x2="460" y2="55" />
-        <line x1="0" y1="110" x2="460" y2="110" />
-        <line x1="0" y1="165" x2="460" y2="165" />
-        <line x1="115" y1="0" x2="115" y2="220" />
-        <line x1="230" y1="0" x2="230" y2="220" />
-        <line x1="345" y1="0" x2="345" y2="220" />
+      <defs>
+        <radialGradient id="csCampusGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Architectural telemetry coordinate grid */}
+      <g stroke="rgba(45, 212, 191, 0.1)" strokeWidth="1">
+        <line x1="0" y1="60" x2="520" y2="60" />
+        <line x1="0" y1="120" x2="520" y2="120" />
+        <line x1="0" y1="180" x2="520" y2="180" />
+        <line x1="130" y1="0" x2="130" y2="240" />
+        <line x1="260" y1="0" x2="260" y2="240" />
+        <line x1="390" y1="0" x2="390" y2="240" />
       </g>
 
-      {/* Curved corridor road */}
+      {/* Margalla Hills subtle topographic horizon */}
       <path
-        d="M 38 165 C 140 165, 175 72, 275 82 C 345 90, 380 56, 422 54"
+        d="M 0 205 Q 95 162 195 186 T 370 168 T 520 182 L 520 240 L 0 240 Z"
+        fill="rgba(13, 148, 136, 0.1)"
+      />
+
+      {/* Campus destination signal ring */}
+      <circle cx="458" cy="64" r="44" fill="url(#csCampusGlow)" />
+      <circle cx="458" cy="64" r="24" fill="none" stroke="rgba(45, 212, 191, 0.25)" strokeWidth="1" />
+
+      {/* Corridor road casing & animated vector path */}
+      <path
+        d="M 52 178 C 148 178, 192 92, 304 102 C 378 108, 412 68, 458 64"
         fill="none"
-        stroke="rgba(255, 255, 255, 0.18)"
-        strokeWidth="18"
+        stroke="rgba(255, 255, 255, 0.14)"
+        strokeWidth="16"
         strokeLinecap="round"
       />
       <path
-        d="M 38 165 C 140 165, 175 72, 275 82 C 345 90, 380 56, 422 54"
+        d="M 52 178 C 148 178, 192 92, 304 102 C 378 108, 412 68, 458 64"
         fill="none"
-        stroke="#22D3EE"
-        strokeWidth="2.5"
-        strokeDasharray="8 6"
+        stroke="#087F8C"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 52 178 C 148 178, 192 92, 304 102 C 378 108, 412 68, 458 64"
+        fill="none"
+        stroke="#2DD4BF"
+        strokeWidth="2"
+        strokeDasharray="7 7"
         strokeLinecap="round"
       />
 
-      {/* Stop nodes */}
-      <circle cx="48" cy="164" r="8" fill="#087F8C" stroke="#FFFFFF" strokeWidth="2" />
-      <text x="48" y="192" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontWeight="600">
-        Faizabad
-      </text>
-
-      <circle cx="205" cy="96" r="7" fill="#B86E08" stroke="#FFFFFF" strokeWidth="2" />
-      <text x="205" y="124" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontWeight="600">
-        Koral
-      </text>
-
-      <circle cx="414" cy="55" r="10" fill="#142B4A" stroke="#22D3EE" strokeWidth="2.5" />
-      <text x="404" y="84" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="700">
-        IST Campus
-      </text>
-
-      {/* Low-poly shuttle icon along curve */}
-      <g transform="translate(268, 66)">
-        <rect x="-18" y="-10" width="36" height="20" rx="5" fill="#087F8C" stroke="#FFFFFF" strokeWidth="2" />
-        <rect x="-12" y="-6" width="10" height="7" rx="1.5" fill="#22D3EE" />
-        <rect x="2" y="-6" width="10" height="7" rx="1.5" fill="#22D3EE" />
-        <circle cx="-10" cy="11" r="3.5" fill="#142B4A" stroke="#FFFFFF" strokeWidth="1.2" />
-        <circle cx="10" cy="11" r="3.5" fill="#142B4A" stroke="#FFFFFF" strokeWidth="1.2" />
+      {/* Corridor stop nodes */}
+      <g>
+        <circle cx="52" cy="178" r="8" fill="#087F8C" stroke="#FFFFFF" strokeWidth="2.2" />
+        <text x="58" y="206" textAnchor="middle" fill="#E2E8F0" fontSize="11" fontWeight="600">
+          Faizabad
+        </text>
       </g>
 
-      <text x="16" y="24" fill="#94A3B8" fontSize="10" fontWeight="600">
-        IST CORRIDOR VECTOR ILLUSTRATION • DEMO PROTOTYPE
+      <g>
+        <circle cx="222" cy="112" r="7" fill="#203F64" stroke="#22D3EE" strokeWidth="2.2" />
+        <text x="222" y="139" textAnchor="middle" fill="#CBD5E1" fontSize="11" fontWeight="600">
+          Koral Chowk
+        </text>
+      </g>
+
+      <g>
+        <circle cx="458" cy="64" r="10" fill="#142B4A" stroke="#22D3EE" strokeWidth="2.6" />
+        <circle cx="458" cy="64" r="4" fill="#22D3EE" />
+        <text x="448" y="96" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700">
+          IST Campus
+        </text>
+      </g>
+
+      {/* Realistic side-profile shuttle coach vector */}
+      <g transform="translate(314, 102) rotate(-9)">
+        <rect x="-24" y="-12" width="48" height="22" rx="6" fill="#F8FAFC" stroke="#142B4A" strokeWidth="1.8" />
+        <path d="M -22 3 L 22 3" stroke="#087F8C" strokeWidth="3.5" />
+        <rect x="-18" y="-8" width="11" height="8" rx="1.8" fill="#203F64" />
+        <rect x="-4" y="-8" width="11" height="8" rx="1.8" fill="#203F64" />
+        <rect x="10" y="-8" width="9" height="8" rx="1.8" fill="#22D3EE" />
+        <circle cx="-13" cy="11" r="4" fill="#142B4A" stroke="#FFFFFF" strokeWidth="1.4" />
+        <circle cx="13" cy="11" r="4" fill="#142B4A" stroke="#FFFFFF" strokeWidth="1.4" />
+      </g>
+
+      <text x="18" y="24" fill="#5EEAD4" fontSize="10" fontWeight="700" letterSpacing="1.1">
+        EXPRESSWAY CORRIDOR TELEMETRY
       </text>
     </svg>
   );

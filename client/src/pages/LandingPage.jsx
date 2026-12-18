@@ -4,50 +4,55 @@ import {
   ArrowRight,
   BellRing,
   Bus,
-  ChevronRight,
   Clock,
   Compass,
   MapPin,
   Navigation,
   Radio,
-  Search,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { getRoleHomePath, useAuth } from '../context/AuthContext';
 import { transitService } from '../services/transitService';
 import { extractApiError } from '../services/api';
-import { getRouteOrderedStops } from '../utils/transitUtils';
-import { SITE_CONFIG } from '../siteConfig';
-import LoadingSkeleton from '../components/ui/LoadingSkeleton';
-import StateMessage from '../components/ui/StateMessage';
+import { SITE_CONFIG, SHUTTLE_HOTSPOTS } from '../siteConfig';
+import StudentMapSection from '../components/student/StudentMapSection';
+import OccupancyGauge from '../components/student/OccupancyGauge';
+import StatusBadge from '../components/ui/StatusBadge';
+import { getRouteOrderedStops, getTrackingModeInfo } from '../utils/transitUtils';
 
 const FEATURE_ICONS = {
   map: Navigation,
+  etas: Clock,
   seats: Users,
-  shifts: Clock,
-  alerts: BellRing,
+  shifts: BellRing,
 };
 
-const STEP_ICONS = {
-  pick: Compass,
-  checkin: MapPin,
-  board: ShieldCheck,
-};
+const LANDING_SECTIONS = [
+  { id: 'section-hero', label: 'Overview' },
+  { id: 'section-features', label: 'Features' },
+  { id: 'section-showcase', label: 'Live Map' },
+  { id: 'section-cta', label: 'Get Started' },
+];
 
 export default function LandingPage() {
   const { isAuthenticated, user } = useAuth();
-  const [routesState, setRoutesState] = useState({ loading: true, routes: [], error: null });
-  const [activeTripCount, setActiveTripCount] = useState(0);
-  const [directionFilter, setDirectionFilter] = useState('ALL');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [expandedRouteId, setExpandedRouteId] = useState(null);
 
-  const loadRoutes = async () => {
+  const [activeSectionId, setActiveSectionId] = useState('section-hero');
+  const [activeHighlightId, setActiveHighlightId] = useState(SHUTTLE_HOTSPOTS[0].id);
+  const [activeFeatureKey, setActiveFeatureKey] = useState(SITE_CONFIG.featuresSection.items[0].key);
+
+  const [routesState, setRoutesState] = useState({ loading: true, routes: [], error: null });
+  const [shuttles, setShuttles] = useState([]);
+  const [activeTrips, setActiveTrips] = useState([]);
+  const [selectedRouteId, setSelectedRouteId] = useState('');
+  const [selectedStopId, setSelectedStopId] = useState('');
+
+  const loadTransitData = async () => {
     setRoutesState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const [routesRes, tripsRes] = await Promise.allSettled([
+      const [routesRes, shuttlesRes, tripsRes] = await Promise.allSettled([
         transitService.getRoutes(),
+        transitService.getShuttles(),
         transitService.getActiveTrips(),
       ]);
 
@@ -55,331 +60,452 @@ export default function LandingPage() {
         const list = routesRes.value.routes || [];
         setRoutesState({ loading: false, routes: list, error: null });
         if (list.length > 0) {
-          setExpandedRouteId((prev) => prev || list[0]._id);
+          setSelectedRouteId((prev) => (list.some((r) => r._id === prev) ? prev : list[0]._id));
         }
       } else {
         throw routesRes.reason;
       }
 
+      if (shuttlesRes.status === 'fulfilled') {
+        setShuttles(shuttlesRes.value.shuttles || []);
+      }
       if (tripsRes.status === 'fulfilled') {
-        setActiveTripCount((tripsRes.value.trips || []).length);
+        setActiveTrips(tripsRes.value.trips || []);
       }
     } catch (err) {
       setRoutesState({
         loading: false,
         routes: [],
-        error: extractApiError(err, 'Unable to load route preview.'),
+        error: extractApiError(err, 'Unable to load corridor data.'),
       });
     }
   };
 
   useEffect(() => {
-    loadRoutes();
+    loadTransitData();
   }, []);
 
-  const filteredRoutes = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return routesState.routes.filter((route) => {
-      if (directionFilter !== 'ALL' && route.direction !== directionFilter) {
-        return false;
+  useEffect(() => {
+    const onScroll = () => {
+      const viewportAnchor = window.innerHeight * 0.35;
+      for (let i = LANDING_SECTIONS.length - 1; i >= 0; i -= 1) {
+        const el = document.getElementById(LANDING_SECTIONS[i].id);
+        if (el && el.getBoundingClientRect().top <= viewportAnchor) {
+          setActiveSectionId(LANDING_SECTIONS[i].id);
+          break;
+        }
       }
-      if (!q) return true;
-      const stopMatch = (route.stops || []).some((entry) =>
-        entry.stop?.name?.toLowerCase().includes(q)
-      );
-      return (
-        route.name?.toLowerCase().includes(q) ||
-        route.code?.toLowerCase().includes(q) ||
-        stopMatch
-      );
-    });
-  }, [routesState.routes, directionFilter, searchTerm]);
+    };
 
-  const { hero, featuresSection, howItWorks } = SITE_CONFIG;
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const jumpToSection = (sectionId) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const selectedHighlight =
+    SHUTTLE_HOTSPOTS.find((h) => h.id === activeHighlightId) || SHUTTLE_HOTSPOTS[0];
+
+  const selectedRoute = useMemo(
+    () => routesState.routes.find((r) => r._id === selectedRouteId) || routesState.routes[0] || null,
+    [routesState.routes, selectedRouteId]
+  );
+
+  const selectedRouteStops = useMemo(() => getRouteOrderedStops(selectedRoute), [selectedRoute]);
+  const routeOriginStop = selectedRouteStops[0]?.stop || null;
+  const routeDestinationStop = selectedRouteStops[selectedRouteStops.length - 1]?.stop || null;
+
+  const selectedRouteTrip = useMemo(
+    () => activeTrips.find((t) => !selectedRoute || t.route?._id === selectedRoute._id) || null,
+    [activeTrips, selectedRoute]
+  );
+
+  const selectedRouteShuttle = useMemo(
+    () =>
+      selectedRouteTrip?.shuttle ||
+      shuttles.find((s) => (s.assignedRoute?._id || s.assignedRoute) === selectedRoute?._id) ||
+      shuttles[0] ||
+      null,
+    [selectedRouteTrip, shuttles, selectedRoute]
+  );
+
+  const modeInfo = getTrackingModeInfo(selectedRouteTrip);
+  const { hero, featuresSection, showcase, cta } = SITE_CONFIG;
 
   return (
-    <div className="py-4 py-md-5">
-      {/* Photorealistic Hero Section */}
-      <section className="container mb-4 mb-md-5">
-        <div className="cs-hero-shell p-3 p-sm-4 p-lg-5">
-          <img
-            src={hero.imagePath}
-            alt={hero.imageAlt}
-            className="cs-hero-photo"
-          />
-          <div className="cs-hero-scrim" aria-hidden="true" />
+    <div className="pb-5">
+      {/* Compact Sticky Section Navigation Rail */}
+      <div className="container pt-3 d-flex justify-content-center">
+        <nav
+          className="cs-section-rail px-2 py-1 d-inline-flex flex-wrap align-items-center justify-content-center gap-1"
+          aria-label="Landing page sections"
+        >
+          {LANDING_SECTIONS.map((sec, idx) => {
+            const active = activeSectionId === sec.id;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => jumpToSection(sec.id)}
+                className={`btn btn-sm rounded-pill px-3 py-1 fw-semibold ${
+                  active ? 'cs-btn-primary' : 'btn-link text-decoration-none cs-text-muted'
+                }`}
+              >
+                {idx + 1}. {sec.label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
-          <div className="position-relative z-1">
-            <div className="row align-items-center g-4 g-lg-5">
-              <div className="col-lg-6 text-white">
-                <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-                  <span className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill small fw-semibold cs-pill-teal">
-                    <Radio size={14} aria-hidden="true" />
-                    <span>{hero.badge}</span>
-                  </span>
+      {/* SECTION 1: HERO + REAL SHUTTLE PHOTO */}
+      <section id="section-hero" className="container pt-4 pb-5">
+        <div className="row align-items-center g-4 g-lg-5">
+          <div className="col-lg-5">
+            <div
+              className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 small fw-semibold"
+              style={{ backgroundColor: 'var(--cs-info-bg)', color: 'var(--cs-teal)' }}
+            >
+              <Radio size={14} aria-hidden="true" />
+              <span>{hero.badge}</span>
+            </div>
 
-                  {activeTripCount > 0 && (
-                    <span className="d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill small fw-semibold cs-pill-amber">
-                      <Bus size={13} aria-hidden="true" />
-                      <span>{activeTripCount} Shuttle Live Now</span>
-                    </span>
-                  )}
-                </div>
+            <h1 className="cs-hero-title fw-bold mb-3 cs-heading">
+              {hero.titlePrefix}{' '}
+              <span style={{ color: 'var(--cs-teal)' }}>{hero.titleHighlight}</span>
+            </h1>
 
-                <h1 className="cs-hero-title fw-bold mb-3 cs-heading text-white">
-                  {hero.titlePrefix}{' '}
-                  <span className="text-info">{hero.titleHighlight}</span>
-                </h1>
+            <p className="cs-text-muted mb-4" style={{ fontSize: '1.05rem' }}>
+              {hero.subtitle}
+            </p>
 
-                <p className="mb-4 cs-hero-subtitle">{hero.subtitle}</p>
+            <div className="d-flex flex-wrap gap-2 gap-sm-3 mb-4">
+              <button
+                type="button"
+                className="btn cs-btn-primary cs-btn-touch px-4 flex-grow-1 flex-sm-grow-0"
+                onClick={() => jumpToSection('section-showcase')}
+              >
+                <Compass size={18} aria-hidden="true" />
+                <span>{hero.primaryButton}</span>
+              </button>
 
-                <div className="d-flex flex-wrap gap-2 gap-sm-3 mb-4">
-                  {isAuthenticated ? (
-                    <Link
-                      to={getRoleHomePath(user.role)}
-                      className="btn cs-btn-primary cs-btn-touch px-4 flex-grow-1 flex-sm-grow-0"
+              {isAuthenticated ? (
+                <Link
+                  to={getRoleHomePath(user.role)}
+                  className="btn btn-outline-secondary cs-btn-touch px-4 flex-grow-1 flex-sm-grow-0"
+                >
+                  <span>Open Dashboard</span>
+                  <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  to="/register"
+                  className="btn btn-outline-secondary cs-btn-touch px-4 flex-grow-1 flex-sm-grow-0"
+                >
+                  <span>{hero.secondaryButton}</span>
+                  <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+
+            {/* Live Database Summary Pills */}
+            <div className="d-flex flex-wrap gap-3 pt-3 border-top small" style={{ borderColor: 'var(--cs-border)' }}>
+              <span className="d-inline-flex align-items-center gap-1 fw-semibold">
+                <Bus size={15} style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
+                {routesState.loading ? 'Loading corridors...' : `${routesState.routes.length} Configured Corridors`}
+              </span>
+              <span className="d-inline-flex align-items-center gap-1 fw-semibold">
+                <Navigation size={15} style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
+                {activeTrips.length > 0 ? `${activeTrips.length} Active Trip(s)` : 'Scheduled Timetable Ready'}
+              </span>
+            </div>
+          </div>
+
+          {/* Real 4K Shuttle Photo & Quick Telemetry Highlights */}
+          <div className="col-lg-7">
+            <div className="cs-photo-frame cs-showcase-photo position-relative">
+              <img src={hero.imagePath} alt={hero.imageAlt} />
+              <div className="position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2 small fw-semibold text-white cs-showcase-caption">
+                <span className="rounded-circle cs-live-dot" aria-hidden="true" />
+                <span>Islamabad Expressway • IST Shuttle Fleet</span>
+              </div>
+            </div>
+
+            <div className="cs-card p-3 mt-3">
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <span className="small fw-bold text-uppercase cs-text-muted">
+                  Shuttle System Highlights
+                </span>
+                <div className="d-flex flex-wrap gap-1" role="group" aria-label="Shuttle system highlights">
+                  {SHUTTLE_HOTSPOTS.map((hs) => (
+                    <button
+                      key={hs.id}
+                      type="button"
+                      onClick={() => setActiveHighlightId(hs.id)}
+                      className={`btn btn-sm rounded-pill px-3 ${
+                        activeHighlightId === hs.id ? 'cs-btn-primary' : 'btn-outline-secondary'
+                      }`}
+                      aria-pressed={activeHighlightId === hs.id}
                     >
-                      <span>
-                        Open {user.role === 'ADMIN' ? 'Admin' : user.role === 'DRIVER' ? 'Driver' : 'Student'} Hub
-                      </span>
-                      <ArrowRight size={18} aria-hidden="true" />
-                    </Link>
-                  ) : (
-                    <>
-                      <Link
-                        to="/register"
-                        className="btn cs-btn-primary cs-btn-touch px-4 flex-grow-1 flex-sm-grow-0"
-                      >
-                        <span>{hero.primaryButton}</span>
-                        <ArrowRight size={18} aria-hidden="true" />
-                      </Link>
-                      <Link
-                        to="/login"
-                        className="btn cs-btn-amber cs-btn-touch px-4 flex-grow-1 flex-sm-grow-0"
-                      >
-                        <span>{hero.secondaryButton}</span>
-                      </Link>
-                    </>
-                  )}
-                </div>
-
-                <div className="d-flex flex-wrap gap-4 pt-3 cs-hero-stats-bar">
-                  <div className="d-flex align-items-center gap-2 small">
-                    <Bus size={16} className="text-info" aria-hidden="true" />
-                    <span className="fw-semibold">{routesState.routes.length || 4} Active Corridors</span>
-                  </div>
-                  <div className="d-flex align-items-center gap-2 small">
-                    <Users size={16} className="text-warning" aria-hidden="true" />
-                    <span className="fw-semibold">Live Seat Alerts</span>
-                  </div>
-                  <div className="d-flex align-items-center gap-2 small">
-                    <Clock size={16} className="text-info" aria-hidden="true" />
-                    <span className="fw-semibold">Morning &amp; Afternoon Shifts</span>
-                  </div>
+                      {hs.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-
-              {/* Interactive Route Finder Card */}
-              <div className="col-lg-6">
-                <div className="cs-glass-panel p-3 p-md-4">
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                    <div className="d-flex align-items-center gap-2">
-                      <MapPin size={18} className="text-warning" aria-hidden="true" />
-                      <h2 className="h6 fw-bold mb-0 text-white">Interactive Route Finder</h2>
-                    </div>
-                    <div className="d-inline-flex gap-1" role="group" aria-label="Filter direction">
-                      {[
-                        { id: 'ALL', label: 'All' },
-                        { id: 'TO_IST', label: 'To IST' },
-                        { id: 'FROM_IST', label: 'From IST' },
-                      ].map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setDirectionFilter(opt.id)}
-                          className={`btn btn-sm rounded-pill px-2 py-1 cs-filter-pill ${
-                            directionFilter === opt.id ? 'active' : ''
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Quick Stop / Corridor Search */}
-                  <div className="input-group input-group-sm mb-3">
-                    <span className="input-group-text cs-hero-input-addon">
-                      <Search size={14} aria-hidden="true" />
-                    </span>
-                    <input
-                      type="search"
-                      className="form-control cs-hero-search"
-                      placeholder="Search stop (e.g. Faizabad, Koral, Saddar)..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      aria-label="Search stops or corridors"
-                    />
-                  </div>
-
-                  {routesState.loading && <LoadingSkeleton lines={3} />}
-
-                  {!routesState.loading && routesState.error && (
-                    <StateMessage
-                      variant="error"
-                      title="Routes unavailable"
-                      message={routesState.error}
-                      onRetry={loadRoutes}
-                    />
-                  )}
-
-                  {!routesState.loading && !routesState.error && filteredRoutes.length === 0 && (
-                    <div className="text-center py-3 small cs-route-meta">
-                      No corridors match your search.
-                    </div>
-                  )}
-
-                  {!routesState.loading && !routesState.error && filteredRoutes.length > 0 && (
-                    <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
-                      {filteredRoutes.slice(0, 4).map((route) => {
-                        const isFromIst = route.direction === 'FROM_IST';
-                        const isExpanded = expandedRouteId === route._id;
-                        const orderedStops = getRouteOrderedStops(route);
-
-                        return (
-                          <li key={route._id} className="cs-route-row p-2 px-3">
-                            <button
-                              type="button"
-                              onClick={() => setExpandedRouteId(isExpanded ? null : route._id)}
-                              className="w-100 border-0 bg-transparent p-0 text-start d-flex justify-content-between align-items-center gap-2"
-                              aria-expanded={isExpanded}
-                            >
-                              <div className="min-w-0">
-                                <div className="fw-semibold small text-white text-truncate">{route.name}</div>
-                                <div className="cs-route-meta">
-                                  {route.code} • {route.stops?.length || 0} stops • ~{route.estimatedDurationMinutes} min
-                                </div>
-                              </div>
-                              <span
-                                className={`badge rounded-pill flex-shrink-0 ${
-                                  isFromIst ? 'cs-pill-amber' : 'cs-pill-teal'
-                                }`}
-                              >
-                                {isFromIst ? 'From IST' : 'To IST'}
-                              </span>
-                            </button>
-
-                            {isExpanded && orderedStops.length > 0 && (
-                              <div className="mt-2 pt-2 d-flex flex-wrap align-items-center gap-1 cs-stop-chain">
-                                {orderedStops.map((entry, idx) => (
-                                  <span
-                                    key={`${route._id}-${entry.stop?._id || idx}`}
-                                    className="d-inline-flex align-items-center gap-1"
-                                  >
-                                    <span
-                                      className={`px-2 py-0 rounded-pill cs-stop-chip ${
-                                        entry.stop?.isCampusStop ? 'cs-stop-chip-campus' : ''
-                                      }`}
-                                    >
-                                      {entry.stop?.name || `Stop ${idx + 1}`}
-                                    </span>
-                                    {idx < orderedStops.length - 1 && (
-                                      <ChevronRight size={11} className="text-secondary" aria-hidden="true" />
-                                    )}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
+              <div className="small">
+                <strong style={{ color: 'var(--cs-teal)' }}>{selectedHighlight.title}:</strong>{' '}
+                <span className="cs-text-muted">{selectedHighlight.detail}</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Core Capabilities */}
-      <section className="container mb-5" aria-labelledby="features-heading">
-        <div className="mb-4">
-          <span className="text-uppercase fw-bold small cs-eyebrow">
-            {featuresSection.eyebrow}
-          </span>
-          <h2 id="features-heading" className="h3 fw-bold mb-0 mt-1">
-            {featuresSection.heading}
-          </h2>
-        </div>
-
-        <div className="row g-3 g-md-4">
-          {featuresSection.items.map(({ key, title, desc, tone }) => {
-            const Icon = FEATURE_ICONS[key] || Navigation;
-            return (
-              <div key={title} className="col-sm-6 col-lg-3">
-                <article className="cs-card cs-card-interactive p-4 h-100">
-                  <div
-                    className={`d-inline-flex align-items-center justify-content-center rounded-3 mb-3 cs-feature-icon cs-tone-${tone}`}
-                  >
-                    <Icon size={22} aria-hidden="true" />
-                  </div>
-                  <h3 className="h6 fw-bold mb-2">{title}</h3>
-                  <p className="small cs-text-muted mb-0">{desc}</p>
-                </article>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Visual Commute Experience Section */}
-      <section className="container" aria-labelledby="how-it-works-heading">
-        <div className="cs-card p-3 p-md-4 p-lg-5">
+      {/* SECTION 2: INTERACTIVE FEATURES EXPLANATION */}
+      <section id="section-features" className="container py-5">
+        <div className="cs-card p-4 p-md-5">
           <div className="row align-items-center g-4 g-lg-5">
-            <div className="col-lg-6">
-              <div className="cs-photo-frame cs-showcase-photo position-relative">
-                <img src={howItWorks.imagePath} alt={howItWorks.imageAlt} />
-                <div className="position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2 small fw-semibold text-white cs-showcase-caption">
-                  <span className="rounded-circle cs-live-dot" aria-hidden="true" />
-                  <span>{howItWorks.imageBadge}</span>
-                </div>
+            <div className="col-lg-5">
+              <span className="text-uppercase fw-bold small cs-eyebrow">
+                {featuresSection.eyebrow}
+              </span>
+              <h2 className="h3 fw-bold mt-1 mb-3">{featuresSection.heading}</h2>
+              <p className="small cs-text-muted mb-4">
+                Select any capability to preview how CampusShuttle separates verified telemetry from scheduled estimates.
+              </p>
+
+              <div className="d-flex flex-column gap-2">
+                {featuresSection.items.map(({ key, title, desc, tone }) => {
+                  const Icon = FEATURE_ICONS[key] || Navigation;
+                  const active = activeFeatureKey === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setActiveFeatureKey(key)}
+                      className={`cs-stop-list-btn d-flex align-items-start gap-3 ${active ? 'selected' : ''}`}
+                      aria-pressed={active}
+                    >
+                      <span
+                        className={`d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 cs-feature-icon cs-tone-${tone}`}
+                      >
+                        <Icon size={20} aria-hidden="true" />
+                      </span>
+                      <span>
+                        <strong className="d-block small mb-1">{title}</strong>
+                        <span className="small cs-text-muted">{desc}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="col-lg-6">
-              <span className="text-uppercase fw-bold small cs-eyebrow-amber">
-                {howItWorks.eyebrow}
-              </span>
-              <h2 id="how-it-works-heading" className="h3 fw-bold mt-1 mb-4">
-                {howItWorks.heading}
-              </h2>
-
-              <div className="d-flex flex-column gap-3">
-                {howItWorks.steps.map(({ num, key, title, desc, tone }) => {
-                  const Icon = STEP_ICONS[key] || Compass;
-                  return (
-                    <div
-                      key={num}
-                      className="d-flex align-items-start gap-3 p-3 rounded-3 cs-step-card"
-                    >
-                      <div
-                        className={`d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 cs-step-icon cs-tone-${tone}`}
-                      >
-                        <Icon size={20} aria-hidden="true" />
+            <div className="col-lg-7">
+              <div
+                className="p-4 rounded-3 border"
+                style={{ backgroundColor: 'var(--cs-surface-subtle)', borderColor: 'var(--cs-border)' }}
+              >
+                {activeFeatureKey === 'seats' ? (
+                  <div className="text-center py-3">
+                    <div className="small fw-bold text-uppercase cs-text-muted mb-3">
+                      Seat Alert Occupancy Gauge
+                    </div>
+                    <OccupancyGauge occupancy={selectedRouteShuttle?.occupancy || 'MODERATE'} />
+                    <p className="small cs-text-muted mt-3 mb-0">
+                      Official driver status is never overwritten by unverified student crowd reports.
+                    </p>
+                  </div>
+                ) : activeFeatureKey === 'map' ? (
+                  <div>
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                      <div className="small fw-bold text-uppercase cs-text-muted">
+                        Real Route: Source to Destination
                       </div>
-                      <div>
-                        <div className="fw-bold small mb-1">
-                          <span className={tone === 'amber' ? 'text-warning' : 'text-info'}>
-                            {num}.
-                          </span>{' '}
-                          {title}
-                        </div>
-                        <p className="small cs-text-muted mb-0">{desc}</p>
+                      <div className="d-flex flex-wrap gap-1">
+                        <StatusBadge status="LIVE_GPS" labelOverride="LIVE_GPS" />
+                        <StatusBadge status="DEMO_SIMULATION" labelOverride="DEMO SIM" />
+                        <StatusBadge status="SCHEDULED" labelOverride="SCHEDULED" />
                       </div>
                     </div>
-                  );
-                })}
+
+                    {/* Small Real Bus Photo + Source -> Destination Route Summary */}
+                    <div className="cs-card p-2 px-3 mb-3 d-flex align-items-center gap-3">
+                      <img
+                        src={hero.imagePath}
+                        alt={hero.imageAlt}
+                        className="rounded-2 flex-shrink-0"
+                        style={{ width: '78px', height: '52px', objectFit: 'cover' }}
+                      />
+                      <div className="min-w-0 flex-grow-1">
+                        <div className="fw-bold small text-truncate">
+                          {selectedRoute?.code || 'R1-FZ-IST'} • {selectedRoute?.name || 'Faizabad — Expressway — IST'}
+                        </div>
+                        <div className="small cs-text-muted d-flex flex-wrap align-items-center gap-1">
+                          <MapPin size={13} style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
+                          <span className="fw-semibold">{routeOriginStop?.name || 'Zero Point Interchange'}</span>
+                          <ArrowRight size={12} aria-hidden="true" />
+                          <span className="fw-semibold">{routeDestinationStop?.name || 'IST Campus Main Gate'}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Real Shuttle Cabin & Campus Corridor Photo */}
+                    <div
+                      className="cs-photo-frame position-relative"
+                      style={{ height: '225px' }}
+                    >
+                      <img
+                        src="/images/shuttle-interior.jpg"
+                        alt="Inside CampusShuttle commuter coach approaching university campus"
+                      />
+                      <div className="position-absolute bottom-0 start-0 m-2 px-3 py-1 rounded-pill small fw-semibold text-white cs-showcase-caption">
+                        {selectedRouteStops.length || 5} Corridor Stops • ~{selectedRoute?.estimatedDurationMinutes || 40} min
+                      </div>
+                    </div>
+                  </div>
+                ) : activeFeatureKey === 'etas' ? (
+                  <div>
+                    <div className="small fw-bold text-uppercase cs-text-muted mb-3">
+                      Stop-by-Stop ETA &amp; Freshness Model
+                    </div>
+                    <div className="row g-3">
+                      <div className="col-sm-6">
+                        <div className="cs-card p-3">
+                          <div className="small cs-text-muted">Selected Corridor</div>
+                          <div className="fw-bold">{selectedRoute?.name || 'Faizabad — Expressway — IST'}</div>
+                          <div className="small mt-1" style={{ color: 'var(--cs-teal)' }}>
+                            {selectedRoute?.stops?.length || 5} ordered stops
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-sm-6">
+                        <div className="cs-card p-3">
+                          <div className="small cs-text-muted">Current Status</div>
+                          <div className="mt-1">
+                            <StatusBadge status={modeInfo.badgeStatus} labelOverride={modeInfo.label} />
+                          </div>
+                          <div className="small cs-text-muted mt-1">
+                            Never shows negative countdowns
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="small fw-bold text-uppercase cs-text-muted mb-3">
+                      Shifts, Delay Alerts &amp; Real Campus Corridor
+                    </div>
+                    <div className="cs-photo-frame mb-3" style={{ height: '190px' }}>
+                      <img
+                        src="/images/campus-stop.jpg"
+                        alt="Students boarding a campus shuttle at a sunlit stop"
+                      />
+                    </div>
+                    <div className="d-flex flex-column gap-2 small">
+                      <div className="cs-card p-3 d-flex align-items-center justify-content-between">
+                        <span>Morning Shifts (To IST) &amp; Afternoon Shifts (From IST)</span>
+                        <StatusBadge status="ACTIVE" labelOverride="Filterable" />
+                      </div>
+                      <div className="cs-card p-3 d-flex align-items-center justify-content-between">
+                        <span>Student Stop Waiting Check-In (auto-expires in 20 min)</span>
+                        <StatusBadge status="INFO" labelOverride="1 Active / Student" />
+                      </div>
+                      <div className="cs-card p-3 d-flex align-items-center justify-content-between">
+                        <span>Route-Scoped Traffic &amp; Breakdown Alerts</span>
+                        <StatusBadge status="WARNING" labelOverride="Real-Time Socket" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: INTERACTIVE MAP & TELEMETRY SHOWCASE (LIVE BACKEND DATA) */}
+      <section id="section-showcase" className="container py-5">
+        <div className="mb-3 d-flex flex-wrap align-items-end justify-content-between gap-2">
+          <div>
+            <span className="text-uppercase fw-bold small cs-eyebrow">
+              {showcase.eyebrow}
+            </span>
+            <h2 className="h3 fw-bold mt-1 mb-1">{showcase.heading}</h2>
+            <p className="small cs-text-muted mb-0">{showcase.subtitle}</p>
+          </div>
+          {selectedRouteShuttle && (
+            <div className="d-flex align-items-center gap-2">
+              <span className="small cs-text-muted">Shuttle {selectedRouteShuttle.busNumber}:</span>
+              <StatusBadge status={selectedRouteShuttle.occupancy || 'EMPTY'} />
+            </div>
+          )}
+        </div>
+
+        <StudentMapSection
+          routes={routesState.routes}
+          selectedRouteId={selectedRoute?._id || ''}
+          onSelectRoute={setSelectedRouteId}
+          selectedStopId={selectedStopId}
+          onSelectStop={setSelectedStopId}
+          activeTrips={activeTrips}
+          loading={routesState.loading}
+          error={routesState.error}
+          onRetry={loadTransitData}
+        />
+      </section>
+
+      {/* SECTION 4: FINAL CALL TO ACTION */}
+      <section id="section-cta" className="container pt-4 pb-3">
+        <div className="cs-dash-hero p-4 p-md-5">
+          <div className="position-relative z-1 row align-items-center g-4">
+            <div className="col-lg-5">
+              <div
+                className="cs-photo-frame position-relative"
+                style={{ height: '220px', borderColor: 'rgba(255,255,255,0.18)' }}
+              >
+                <img
+                  src="/images/campus-stop.jpg"
+                  alt="Students boarding CampusShuttle at campus transit stop"
+                />
+                <div className="position-absolute bottom-0 start-0 m-2 px-3 py-1 rounded-pill small fw-semibold text-white cs-showcase-caption">
+                  IST Campus Transit Stop
+                </div>
+              </div>
+            </div>
+            <div className="col-lg-7">
+              <span className="badge rounded-pill cs-pill-teal mb-2">{cta.eyebrow}</span>
+              <h2 className="h3 fw-bold text-white mb-2">{cta.heading}</h2>
+              <p className="small cs-dash-hero-sub mb-4" style={{ maxWidth: '42rem' }}>
+                {cta.subtitle}
+              </p>
+              <div className="d-flex flex-wrap gap-2">
+                {isAuthenticated ? (
+                  <Link
+                    to={getRoleHomePath(user.role)}
+                    className="btn cs-btn-primary cs-btn-touch px-4"
+                  >
+                    <span>Open {user.role} Hub</span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <>
+                    <Link to="/register" className="btn cs-btn-primary cs-btn-touch px-4">
+                      <span>Student Sign Up</span>
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </Link>
+                    <Link to="/login" className="btn btn-outline-light-soft cs-btn-touch px-4">
+                      <span>Sign In</span>
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>

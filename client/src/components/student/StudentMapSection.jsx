@@ -17,9 +17,11 @@ import StateMessage from '../ui/StateMessage';
 import StatusBadge from '../ui/StatusBadge';
 import InterpolatedShuttleMarker from './InterpolatedShuttleMarker';
 import {
+  formatTimeAgo,
   getBearingDegrees,
   getRouteOrderedStops,
   getRoutePolyline,
+  getTrackingModeInfo,
 } from '../../utils/transitUtils';
 
 const IST_DEFAULT_CENTER = [33.595, 73.125];
@@ -29,13 +31,13 @@ function createStopIcon(sequence, stop, isSelected) {
   const isApprox = stop?.coordinateSource === 'APPROXIMATE_DEMO';
   const fill = isCampus ? '#142B4A' : isApprox ? '#B86E08' : '#087F8C';
   const stroke = isSelected ? '#22D3EE' : '#FFFFFF';
-  const size = isSelected ? 34 : 28;
+  const size = isSelected ? 36 : 30;
   const dash = isApprox ? 'stroke-dasharray="3,2"' : '';
 
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">
-      <circle cx="16" cy="16" r="13" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 3 : 2}" ${dash} />
-      <text x="16" y="20" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Inter, Arial, sans-serif">
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 34 34" style="filter:drop-shadow(0 2px 5px rgba(11,27,50,0.35));">
+      <circle cx="17" cy="17" r="13.5" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 3 : 2.2}" ${dash} />
+      <text x="17" y="21" text-anchor="middle" fill="#FFFFFF" font-size="${isCampus ? '9.5' : '11'}" font-weight="700" font-family="Inter, Arial, sans-serif">
         ${isCampus ? 'IST' : sequence}
       </text>
     </svg>
@@ -53,7 +55,7 @@ function createStopIcon(sequence, stop, isSelected) {
 function createDirectionArrowIcon(angle) {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 20 20" style="transform: rotate(${angle}deg);">
-      <circle cx="10" cy="10" r="8" fill="#142B4A" fill-opacity="0.82" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="10" cy="10" r="8" fill="#142B4A" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.2"/>
       <path d="M10 4 L14 13 L10 10.5 L6 13 Z" fill="#22D3EE" />
     </svg>
   `;
@@ -251,10 +253,74 @@ export default function StudentMapSection({
       </div>
 
       <div className="row g-3">
-        {/* Interactive Leaflet Map */}
+        {/* Interactive Leaflet Map Centerpiece */}
         {viewMode === 'split' && (
-          <div className="col-lg-7">
+          <div className="col-xl-8">
             <div className="cs-map-wrapper" role="region" aria-label="Interactive OpenStreetMap corridor map">
+              {/* Floating Top Map Telemetry Bar */}
+              <div className="cs-map-overlay-top">
+                <div className="cs-map-overlay-pill px-3 py-1 d-inline-flex align-items-center gap-2 small">
+                  <span
+                    className="rounded-circle d-inline-block"
+                    style={{
+                      width: 8,
+                      height: 8,
+                      backgroundColor:
+                        routeTrips.length > 0
+                          ? routeTrips[0].isDemoSimulation
+                            ? '#F59E0B'
+                            : '#10B981'
+                          : '#94A3B8',
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span className="fw-bold">{selectedRoute.code}</span>
+                  <span className="opacity-75 d-none d-sm-inline">
+                    • {routeTrips.length > 0 ? getTrackingModeInfo(routeTrips[0]).label : 'Scheduled Route'}
+                  </span>
+                  {routeTrips[0]?.lastLocationUpdate && (
+                    <span className="opacity-75 d-none d-md-inline">
+                      ({formatTimeAgo(routeTrips[0].lastLocationUpdate)})
+                    </span>
+                  )}
+                </div>
+
+                {routeTrips[0]?.eta?.nextStop?.stopId && (
+                  <button
+                    type="button"
+                    className="btn btn-sm cs-map-overlay-pill px-3 py-1"
+                    onClick={() => onSelectStop(routeTrips[0].eta.nextStop.stopId)}
+                  >
+                    <Navigation size={13} className="me-1" aria-hidden="true" />
+                    <span>Next: {routeTrips[0].eta.nextStop.stopName}</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Floating Bottom-Left Legend (preserves OSM bottom-right attribution) */}
+              <div className="cs-map-legend-float px-2 py-1 d-flex flex-wrap align-items-center gap-2" style={{ fontSize: '0.72rem' }}>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#0B1B32', border: '1px solid #2DD4BF' }} />
+                  IST
+                </span>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#0D9488' }} />
+                  OSM Stop
+                </span>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#B45309' }} />
+                  Demo Stop
+                </span>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#10B981' }} />
+                  Live GPS
+                </span>
+                <span className="d-inline-flex align-items-center gap-1">
+                  <span className="rounded-circle d-inline-block" style={{ width: 8, height: 8, backgroundColor: '#F59E0B' }} />
+                  Sim
+                </span>
+              </div>
+
               <MapContainer
                 center={polyline[0] || IST_DEFAULT_CENTER}
                 zoom={12}
@@ -276,16 +342,16 @@ export default function StudentMapSection({
                       positions={polyline}
                       pathOptions={{
                         color: '#142B4A',
-                        weight: 6,
-                        opacity: 0.35,
+                        weight: 7,
+                        opacity: 0.42,
                       }}
                     />
                     <Polyline
                       positions={polyline}
                       pathOptions={{
                         color: '#087F8C',
-                        weight: 4,
-                        opacity: 0.92,
+                        weight: 4.5,
+                        opacity: 0.94,
                         className: 'cs-route-polyline-animated',
                       }}
                     />
@@ -389,7 +455,7 @@ export default function StudentMapSection({
         )}
 
         {/* Accessible Stop List & Selected Stop Panel */}
-        <div className={viewMode === 'split' ? 'col-lg-5' : 'col-12'}>
+        <div className={viewMode === 'split' ? 'col-xl-4' : 'col-12'}>
           <div className="d-flex flex-column gap-3 h-100">
             <div>
               <h3 className="h6 fw-bold mb-2">

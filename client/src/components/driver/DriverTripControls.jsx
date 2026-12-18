@@ -269,11 +269,11 @@ export default function DriverTripControls({
           )}
         </div>
 
-        <div className="d-flex flex-wrap gap-2">
+        <div className="d-flex flex-wrap gap-2 w-100 w-md-auto justify-content-md-end">
           {!activeTrip ? (
             <button
               type="button"
-              className="btn cs-btn-primary cs-btn-touch px-4"
+              className="btn cs-btn-primary cs-btn-touch px-4 flex-grow-1 flex-md-grow-0"
               onClick={handleStartTrip}
               disabled={starting}
             >
@@ -283,7 +283,7 @@ export default function DriverTripControls({
           ) : (
             <button
               type="button"
-              className="btn btn-danger cs-btn-touch px-4"
+              className="btn btn-danger cs-btn-touch px-4 flex-grow-1 flex-md-grow-0"
               onClick={() => setConfirmEndOpen(true)}
               disabled={ending}
             >

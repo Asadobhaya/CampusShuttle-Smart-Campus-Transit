@@ -1,8 +1,33 @@
 /**
- * CampusShuttle — Easy On-Spot Presentation / Viva Config (Plain JavaScript)
- * Change brand text, hero headlines, images, feature cards, or form placeholders here
- * without digging into React component logic.
+ * CampusShuttle — Centralized Copy & Brand Config (Plain JavaScript)
  */
+
+export const SHUTTLE_HOTSPOTS = [
+  {
+    id: 'tracking',
+    label: 'Live GPS & Sim',
+    title: 'Dual-Mode Route Telemetry',
+    detail:
+      'Streams real driver coordinates (LIVE_GPS) or server-side Demo Simulation waypoints with explicit mode badges.',
+    localPos: [0, 1.95, 0.2],
+  },
+  {
+    id: 'occupancy',
+    label: 'Seat Alert',
+    title: 'Driver-Verified Occupancy',
+    detail:
+      'Displays official EMPTY, MODERATE, and FULL seat status confirmed by the assigned driver.',
+    localPos: [1.05, 1.05, -0.3],
+  },
+  {
+    id: 'eta',
+    label: 'ETA & Check-In',
+    title: 'Stop ETAs & 20-Min Check-In',
+    detail:
+      'Computes stop-by-stop arrivals and lets students signal waiting demand at their stop.',
+    localPos: [0, 0.85, 2.35],
+  },
+];
 
 export const SITE_CONFIG = {
   brand: {
@@ -13,82 +38,66 @@ export const SITE_CONFIG = {
   },
 
   hero: {
-    badge: 'IST Islamabad • Smart Shuttle Network',
+    badge: 'Institute of Space Technology • Islamabad',
     titlePrefix: 'Your Campus Commute,',
-    titleHighlight: 'Right on Time.',
+    titleHighlight: 'Without the Guesswork.',
     subtitle:
-      'Live shuttle tracking, verified seat capacity, and corridor timetables connecting Faizabad, Rawalpindi, Sihala, and IST Campus.',
-    primaryButton: 'Get Started',
-    secondaryButton: 'Sign In',
+      'Live shuttle tracking, honest ETA timelines, driver-confirmed Seat Alerts, and corridor schedules connecting Faizabad, Rawalpindi, Sihala, and IST Campus.',
+    primaryButton: 'Explore Routes',
+    secondaryButton: 'Get Started',
     imagePath: '/images/hero-shuttle.jpg',
-    imageAlt: 'CampusShuttle commuter coach on Islamabad expressway',
+    imageAlt: 'CampusShuttle commuter coach along Islamabad Expressway',
   },
 
   featuresSection: {
-    eyebrow: 'Why CampusShuttle',
-    heading: 'Everything You Need for Daily Transit',
+    eyebrow: 'Platform Capabilities',
+    heading: 'Built for Precision Campus Mobility',
     items: [
       {
         key: 'map',
-        title: 'Live Corridor Map',
-        desc: 'Track active shuttles across Faizabad, Saddar, and Sihala in real time.',
+        title: 'Live GPS & Simulation Clarity',
+        desc: 'Distinguishes real driver LIVE_GPS, controlled DEMO SIMULATION, and scheduled timetable estimates transparently.',
         tone: 'teal',
       },
       {
-        key: 'seats',
-        title: 'Seat Availability',
-        desc: 'Check driver-confirmed Empty, Moderate, or Full status before heading out.',
-        tone: 'amber',
-      },
-      {
-        key: 'shifts',
-        title: 'Shift Schedules',
-        desc: 'Filter morning To IST and afternoon From IST departures in seconds.',
+        key: 'etas',
+        title: 'Stop-by-Stop ETA Estimates',
+        desc: 'Computes remaining arrival times from live shuttle progress with explicit freshness timestamps and stale warnings.',
         tone: 'navy',
       },
       {
-        key: 'alerts',
-        title: 'Delay & Stop Alerts',
-        desc: 'Get instant traffic notices and signal your driver with one-tap check-in.',
+        key: 'seats',
+        title: 'Seat Alert Occupancy',
+        desc: 'Official driver-confirmed EMPTY, MODERATE, and FULL status separated cleanly from student crowd reports.',
         tone: 'teal',
+      },
+      {
+        key: 'shifts',
+        title: 'Schedules & Transport Alerts',
+        desc: 'Morning To IST and Afternoon From IST timetables paired with route-scoped delay notices and 20-min stop check-ins.',
+        tone: 'navy',
       },
     ],
   },
 
-  howItWorks: {
-    eyebrow: 'Simple 3-Step Flow',
-    heading: 'Board Faster Every Morning',
-    imagePath: '/images/campus-stop.jpg',
-    imageAlt: 'Students boarding a modern campus shuttle at a sunlit stop',
-    imageBadge: 'Verified Driver Check-Ins & Live Occupancy',
-    steps: [
-      {
-        num: '01',
-        key: 'pick',
-        title: 'Pick Your Corridor',
-        desc: 'Select your morning or afternoon route and inspect upcoming stops.',
-        tone: 'teal',
-      },
-      {
-        num: '02',
-        key: 'checkin',
-        title: 'Check Seats & Check In',
-        desc: 'Verify seat capacity and let your driver know you are waiting.',
-        tone: 'amber',
-      },
-      {
-        num: '03',
-        key: 'board',
-        title: 'Board On Schedule',
-        desc: 'Follow live shuttle movement and receive route alerts as you commute.',
-        tone: 'teal',
-      },
-    ],
+  showcase: {
+    eyebrow: 'Interactive Map & Telemetry',
+    heading: 'Live Corridor Preview',
+    subtitle:
+      'Inspect configured Islamabad corridors, verified OpenStreetMap stop provenance, ETA timelines, and shuttle occupancy directly from MongoDB.',
+  },
+
+  cta: {
+    eyebrow: 'Ready to Ride',
+    heading: 'Start Your Smarter IST Commute Today.',
+    subtitle:
+      'Sign up as an IST student to view live routes and check in at your stop, or sign in to access Driver and Transport Admin consoles.',
   },
 
   auth: {
     login: {
       badge: 'CampusShuttle Portal',
+      asideImagePath: '/images/campus-stop.jpg',
       asideTitle: 'Welcome Back',
       asideSubtitle: 'Track live shuttles, seat status, and daily IST schedules in one place.',
       heading: 'Sign In',

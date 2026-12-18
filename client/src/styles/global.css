@@ -110,27 +110,115 @@ h1, h2, h3, h4, .cs-heading {
   background-color: rgba(13, 148, 136, 0.04);
 }
 
-/* Dashboard Hero Banner (Midnight Navy + Teal + Amber Gradient) */
+/* Dashboard Hero Banner (#142B4A -> #203F64 -> #087F8C) */
 .cs-dash-hero {
   position: relative;
   overflow: hidden;
   border-radius: var(--cs-radius-lg);
-  background: linear-gradient(125deg, #071324 0%, #0B1B32 52%, #0F3B4C 100%);
+  background: linear-gradient(130deg, #142B4A 0%, #203F64 62%, #087F8C 100%);
   color: #FFFFFF;
   box-shadow: var(--cs-shadow-lg);
-  border: 1px solid rgba(45, 212, 191, 0.22);
+  border: 1px solid rgba(34, 211, 238, 0.22);
 }
 
 .cs-dash-hero::after {
   content: '';
   position: absolute;
-  top: -60px;
-  right: -60px;
+  top: -70px;
+  right: -70px;
   width: 240px;
   height: 240px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.14) 0%, transparent 70%);
   pointer-events: none;
+}
+
+/* Cinematic 3D Canvas Stage & Hotspots */
+.cs-3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 46vw, 490px);
+  border-radius: var(--cs-radius-lg);
+  overflow: hidden;
+  background: linear-gradient(155deg, #142B4A 0%, #203F64 100%);
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  box-shadow: var(--cs-shadow-lg);
+  touch-action: pan-y;
+}
+
+.cs-3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.cs-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.cs-3d-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(20, 43, 74, 0.88);
+  border: 1px solid rgba(34, 211, 238, 0.65);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(13, 24, 41, 0.35);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.cs-3d-hotspot:hover,
+.cs-3d-hotspot.active {
+  background: #087F8C;
+  border-color: #FFFFFF;
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.cs-3d-hud-bar {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.cs-3d-hud-pill {
+  pointer-events: auto;
+  background: rgba(20, 43, 74, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #F8FAFC;
+}
+
+.cs-section-rail {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--cs-border);
+  border-radius: 999px;
+  box-shadow: var(--cs-shadow-sm);
+}
+
+[data-theme='dark'] .cs-section-rail {
+  background: rgba(20, 35, 56, 0.9);
 }
 
 .cs-dash-hero-icon {
@@ -252,10 +340,9 @@ h1, h2, h3, h4, .cs-heading {
 }
 
 .cs-navbar {
-  background: linear-gradient(90deg, #071324 0%, var(--cs-navy) 55%, #112A4A 100%);
+  background: linear-gradient(90deg, #142B4A 0%, #203F64 100%);
   color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* Landing Hero & Photo Treatments */
@@ -770,16 +857,82 @@ h1, h2, h3, h4, .cs-heading {
 .cs-map-wrapper {
   position: relative;
   width: 100%;
-  height: clamp(280px, 46vh, 450px);
+  height: clamp(320px, 54vh, 520px);
   border-radius: var(--cs-radius-md);
   overflow: hidden;
   border: 1px solid var(--cs-border);
+  box-shadow: var(--cs-shadow-md);
 }
 
 @media (max-width: 575.98px) {
   .cs-map-wrapper {
-    height: 290px;
+    height: 310px;
   }
+}
+
+.cs-map-overlay-top {
+  position: absolute;
+  top: 0.75rem;
+  left: 3.25rem;
+  right: 0.75rem;
+  z-index: 500;
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cs-map-overlay-pill {
+  pointer-events: auto;
+  background: rgba(11, 27, 50, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  border-radius: 999px;
+  color: #F8FAFC;
+  box-shadow: 0 6px 18px rgba(7, 17, 31, 0.28);
+}
+
+.cs-map-legend-float {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 0.75rem;
+  z-index: 500;
+  max-width: calc(100% - 1.5rem);
+  background: rgba(11, 27, 50, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--cs-radius-sm);
+  color: #E2E8F0;
+  box-shadow: 0 6px 18px rgba(7, 17, 31, 0.28);
+}
+
+@media (max-width: 767.98px) {
+  .cs-map-overlay-top {
+    left: 3rem;
+  }
+  .cs-map-legend-float {
+    display: none !important;
+  }
+}
+
+@keyframes cs-beacon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.15;
+  }
+}
+
+.cs-shuttle-pulse {
+  animation: cs-beacon-pulse 1.8s ease-in-out infinite;
+  transform-origin: center;
 }
 
 .cs-map-wrapper .leaflet-container {

@@ -108,7 +108,7 @@ export default function LoginPage() {
             <div className="row g-0">
               <div className="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-4 text-white position-relative cs-auth-aside">
                 <img
-                  src={SITE_CONFIG.howItWorks.imagePath}
+                  src={loginCopy.asideImagePath}
                   alt=""
                   className="cs-hero-photo cs-auth-aside-photo"
                 />

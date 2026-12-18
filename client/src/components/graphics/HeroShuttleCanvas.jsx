@@ -66,15 +66,15 @@ export default function HeroShuttleCanvas() {
         progress = (progress + dt * 0.14) % 1;
       }
 
-      // Background navy gradient
+      // Background navy gradient (#0B1B32 -> #163156)
       const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#142B4A');
-      grad.addColorStop(1, '#203F64');
+      grad.addColorStop(0, '#0B1B32');
+      grad.addColorStop(1, '#163156');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
       // Telemetry grid (IST Space Technology identity)
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.12)';
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.1)';
       ctx.lineWidth = 1;
       for (let x = 92; x < width; x += 92) {
         ctx.beginPath();
@@ -117,9 +117,9 @@ export default function HeroShuttleCanvas() {
 
       // Stop nodes
       const stops = [
-        { pt: p0, label: 'Faizabad', fill: '#087F8C', r: 7 },
-        { pt: cubicBezierPoint(0.5, p0, p1, p2, p3), label: 'Koral', fill: '#B86E08', r: 6 },
-        { pt: p3, label: 'IST Campus', fill: '#142B4A', r: 9, ring: '#22D3EE' },
+        { pt: p0, label: 'Faizabad', fill: '#0D9488', r: 7 },
+        { pt: cubicBezierPoint(0.5, p0, p1, p2, p3), label: 'Koral Chowk', fill: '#163156', r: 6.5, ring: '#2DD4BF' },
+        { pt: p3, label: 'IST Campus', fill: '#0B1B32', r: 9, ring: '#2DD4BF' },
       ];
 
       stops.forEach((s) => {
@@ -146,19 +146,22 @@ export default function HeroShuttleCanvas() {
       ctx.translate(pos.x, pos.y);
       ctx.rotate(angle);
 
-      // Isometric roof/body low-poly style
-      ctx.fillStyle = '#087F8C';
-      ctx.strokeStyle = '#FFFFFF';
+      // Modern coach vector
+      ctx.fillStyle = '#F8FAFC';
+      ctx.strokeStyle = '#0B1B32';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.roundRect(-17, -10, 34, 19, 4);
+      ctx.roundRect(-19, -10, 38, 20, 5);
       ctx.fill();
       ctx.stroke();
 
-      // Windows
-      ctx.fillStyle = '#22D3EE';
-      ctx.fillRect(-11, -6, 9, 6);
-      ctx.fillRect(2, -6, 9, 6);
+      // Teal stripe & windows
+      ctx.fillStyle = '#0D9488';
+      ctx.fillRect(-18, 2, 36, 3);
+      ctx.fillStyle = '#163156';
+      ctx.fillRect(-13, -7, 10, 7);
+      ctx.fillStyle = '#2DD4BF';
+      ctx.fillRect(1, -7, 11, 7);
 
       // Wheels
       ctx.fillStyle = '#142B4A';

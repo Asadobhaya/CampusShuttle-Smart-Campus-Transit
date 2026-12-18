@@ -811,14 +811,6 @@ export default function StudentDashboard() {
       {/* Active Section Content */}
       {activeTab === 'overview' && (
         <div className="d-flex flex-column gap-3">
-          <EtaOverviewCards
-            selectedRoute={selectedRoute}
-            activeTrips={tripsState.items}
-            schedules={schedulesState.items}
-            loading={tripsState.loading && routesState.loading}
-            error={tripsState.error}
-            onRetry={loadTrips}
-          />
           <StudentMapSection
             routes={routesState.items}
             selectedRouteId={selectedRoute?._id || ''}
@@ -830,6 +822,14 @@ export default function StudentDashboard() {
             error={routesState.error}
             onRetry={loadRoutes}
             onQuickCheckIn={handleQuickCheckIn}
+          />
+          <EtaOverviewCards
+            selectedRoute={selectedRoute}
+            activeTrips={tripsState.items}
+            schedules={schedulesState.items}
+            loading={tripsState.loading && routesState.loading}
+            error={tripsState.error}
+            onRetry={loadTrips}
           />
         </div>
       )}
