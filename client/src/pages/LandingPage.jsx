@@ -117,10 +117,6 @@ export default function LandingPage() {
     [routesState.routes, selectedRouteId]
   );
 
-  const selectedRouteStops = useMemo(() => getRouteOrderedStops(selectedRoute), [selectedRoute]);
-  const routeOriginStop = selectedRouteStops[0]?.stop || null;
-  const routeDestinationStop = selectedRouteStops[selectedRouteStops.length - 1]?.stop || null;
-
   const selectedRouteTrip = useMemo(
     () => activeTrips.find((t) => !selectedRoute || t.route?._id === selectedRoute._id) || null,
     [activeTrips, selectedRoute]
@@ -326,7 +322,7 @@ export default function LandingPage() {
                   <div>
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                       <div className="small fw-bold text-uppercase cs-text-muted">
-                        Real Route: Source to Destination
+                        Corridor Routes &amp; Travel Time
                       </div>
                       <div className="d-flex flex-wrap gap-1">
                         <StatusBadge status="LIVE_GPS" labelOverride="LIVE_GPS" />
@@ -335,41 +331,47 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    {/* Small Real Bus Photo + Source -> Destination Route Summary */}
-                    <div className="cs-card p-2 p-sm-3 mb-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3 overflow-hidden w-100">
-                      <img
-                        src={hero.imagePath}
-                        alt={hero.imageAlt}
-                        className="rounded-2 flex-shrink-0"
-                        style={{ width: '78px', height: '52px', objectFit: 'cover' }}
-                      />
-                      <div className="min-w-0 flex-grow-1 w-100" style={{ overflowWrap: 'anywhere' }}>
-                        <div className="fw-bold small mb-1" style={{ lineHeight: 1.35 }}>
-                          {selectedRoute?.code || 'R1-FZ-IST'} • {selectedRoute?.name || 'Faizabad — Expressway — IST'}
-                        </div>
-                        <div className="small cs-text-muted d-flex flex-wrap align-items-center gap-1" style={{ lineHeight: 1.35 }}>
-                          <MapPin size={13} className="flex-shrink-0" style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
-                          <span className="fw-semibold">{routeOriginStop?.name || 'Zero Point Interchange'}</span>
-                          <ArrowRight size={12} className="flex-shrink-0" aria-hidden="true" />
-                          <span className="fw-semibold">{routeDestinationStop?.name || 'IST Campus Main Gate'}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Real Shuttle Cabin & Campus Corridor Photo */}
-                    <div
-                      className="cs-photo-frame position-relative"
-                      style={{ height: '225px' }}
-                    >
-                      <img
-                        src="/images/shuttle-interior.jpg"
-                        alt="Inside CampusShuttle commuter coach approaching university campus"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <div className="position-absolute bottom-0 start-0 m-2 px-3 py-1 rounded-pill small fw-semibold text-white cs-showcase-caption">
-                        {selectedRouteStops.length || 5} Corridor Stops • ~{selectedRoute?.estimatedDurationMinutes || 40} min
-                      </div>
+                    <div className="d-flex flex-column gap-2">
+                      {(routesState.routes.length > 0 ? routesState.routes : [selectedRoute].filter(Boolean)).map((r) => {
+                        const rStops = getRouteOrderedStops(r);
+                        const originStop = rStops[0]?.stop?.name || 'Origin';
+                        const destStop = rStops[rStops.length - 1]?.stop?.name || 'IST Campus';
+                        return (
+                          <div
+                            key={r._id || r.code}
+                            className="cs-card p-2 p-sm-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3 overflow-hidden w-100"
+                          >
+                            <img
+                              src={hero.imagePath}
+                              alt={hero.imageAlt}
+                              className="rounded-2 flex-shrink-0"
+                              style={{ width: '74px', height: '48px', objectFit: 'cover' }}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <div className="min-w-0 flex-grow-1 w-100" style={{ overflowWrap: 'anywhere' }}>
+                              <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                                <span className="fw-bold small" style={{ lineHeight: 1.3 }}>
+                                  {r.code} • {r.name}
+                                </span>
+                                <span
+                                  className="badge rounded-pill flex-shrink-0"
+                                  style={{ backgroundColor: 'var(--cs-info-bg)', color: 'var(--cs-teal)' }}
+                                >
+                                  ~{r.estimatedDurationMinutes || 40} min
+                                </span>
+                              </div>
+                              <div className="small cs-text-muted d-flex flex-wrap align-items-center gap-1" style={{ lineHeight: 1.3 }}>
+                                <MapPin size={13} className="flex-shrink-0" style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
+                                <span className="fw-semibold">{originStop}</span>
+                                <ArrowRight size={12} className="flex-shrink-0" aria-hidden="true" />
+                                <span className="fw-semibold">{destStop}</span>
+                                <span className="opacity-75">• {rStops.length || 0} stops</span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : activeFeatureKey === 'etas' ? (
