@@ -230,7 +230,7 @@ export default function LandingPage() {
           {/* Real 4K Shuttle Photo & Quick Telemetry Highlights */}
           <div className="col-lg-7">
             <div className="cs-photo-frame cs-showcase-photo position-relative">
-              <img src={hero.imagePath} alt={hero.imageAlt} />
+              <img src={hero.imagePath} alt={hero.imageAlt} fetchPriority="high" decoding="async" />
               <div className="position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2 small fw-semibold text-white cs-showcase-caption">
                 <span className="rounded-circle cs-live-dot" aria-hidden="true" />
                 <span>Islamabad Expressway • IST Shuttle Fleet</span>
@@ -364,6 +364,8 @@ export default function LandingPage() {
                       <img
                         src="/images/shuttle-interior.jpg"
                         alt="Inside CampusShuttle commuter coach approaching university campus"
+                        loading="lazy"
+                        decoding="async"
                       />
                       <div className="position-absolute bottom-0 start-0 m-2 px-3 py-1 rounded-pill small fw-semibold text-white cs-showcase-caption">
                         {selectedRouteStops.length || 5} Corridor Stops • ~{selectedRoute?.estimatedDurationMinutes || 40} min
@@ -474,6 +476,8 @@ export default function LandingPage() {
                 <img
                   src="/images/campus-stop.jpg"
                   alt="Students boarding CampusShuttle at campus transit stop"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="position-absolute bottom-0 start-0 m-2 px-3 py-1 rounded-pill small fw-semibold text-white cs-showcase-caption">
                   IST Campus Transit Stop
