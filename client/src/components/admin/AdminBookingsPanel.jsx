@@ -118,7 +118,7 @@ export default function AdminBookingsPanel() {
           ))}
         </div>
 
-        <div className="input-group cs-search-wrap" style={{ minWidth: '240px', maxWidth: '340px' }}>
+        <div className="input-group cs-search-wrap w-100" style={{ maxWidth: '340px' }}>
           <span className="input-group-text">
             <Search size={15} aria-hidden="true" />
           </span>

@@ -7,6 +7,8 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -20,8 +22,27 @@ body {
   color: var(--cs-text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* Prevent long route/stop names from causing horizontal overflow on mobile */
+.row > *,
+.cs-card,
+.min-w-0 {
+  min-width: 0;
+}
+
+.cs-card {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 [data-theme='dark'] body {
@@ -708,6 +729,19 @@ h1, h2, h3, h4, .cs-heading {
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
+  max-width: 100%;
+}
+
+@media (max-width: 575.98px) {
+  .cs-status-badge {
+    white-space: normal;
+  }
+
+  .cs-showcase-caption {
+    max-width: calc(100% - 1.5rem);
+    white-space: normal;
+    line-height: 1.3;
+  }
 }
 
 .cs-badge-success {

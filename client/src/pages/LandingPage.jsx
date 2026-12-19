@@ -268,10 +268,10 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 2: INTERACTIVE FEATURES EXPLANATION */}
-      <section id="section-features" className="container py-5">
-        <div className="cs-card p-4 p-md-5">
+      <section id="section-features" className="container py-4 py-md-5">
+        <div className="cs-card p-3 p-md-5 overflow-hidden">
           <div className="row align-items-center g-4 g-lg-5">
-            <div className="col-lg-5">
+            <div className="col-lg-5 min-w-0">
               <span className="text-uppercase fw-bold small cs-eyebrow">
                 {featuresSection.eyebrow}
               </span>
@@ -307,9 +307,9 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="col-lg-7">
+            <div className="col-lg-7 min-w-0">
               <div
-                className="p-4 rounded-3 border"
+                className="p-3 p-md-4 rounded-3 border overflow-hidden"
                 style={{ backgroundColor: 'var(--cs-surface-subtle)', borderColor: 'var(--cs-border)' }}
               >
                 {activeFeatureKey === 'seats' ? (
@@ -336,21 +336,21 @@ export default function LandingPage() {
                     </div>
 
                     {/* Small Real Bus Photo + Source -> Destination Route Summary */}
-                    <div className="cs-card p-2 px-3 mb-3 d-flex align-items-center gap-3">
+                    <div className="cs-card p-2 p-sm-3 mb-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3 overflow-hidden w-100">
                       <img
                         src={hero.imagePath}
                         alt={hero.imageAlt}
                         className="rounded-2 flex-shrink-0"
                         style={{ width: '78px', height: '52px', objectFit: 'cover' }}
                       />
-                      <div className="min-w-0 flex-grow-1">
-                        <div className="fw-bold small text-truncate">
+                      <div className="min-w-0 flex-grow-1 w-100" style={{ overflowWrap: 'anywhere' }}>
+                        <div className="fw-bold small mb-1" style={{ lineHeight: 1.35 }}>
                           {selectedRoute?.code || 'R1-FZ-IST'} • {selectedRoute?.name || 'Faizabad — Expressway — IST'}
                         </div>
-                        <div className="small cs-text-muted d-flex flex-wrap align-items-center gap-1">
-                          <MapPin size={13} style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
+                        <div className="small cs-text-muted d-flex flex-wrap align-items-center gap-1" style={{ lineHeight: 1.35 }}>
+                          <MapPin size={13} className="flex-shrink-0" style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
                           <span className="fw-semibold">{routeOriginStop?.name || 'Zero Point Interchange'}</span>
-                          <ArrowRight size={12} aria-hidden="true" />
+                          <ArrowRight size={12} className="flex-shrink-0" aria-hidden="true" />
                           <span className="fw-semibold">{routeDestinationStop?.name || 'IST Campus Main Gate'}</span>
                         </div>
                       </div>
