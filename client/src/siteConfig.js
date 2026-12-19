@@ -55,26 +55,26 @@ export const SITE_CONFIG = {
     items: [
       {
         key: 'map',
-        title: 'Live GPS & Simulation Clarity',
-        desc: 'Distinguishes real driver LIVE_GPS, controlled DEMO SIMULATION, and scheduled timetable estimates transparently.',
+        title: 'Live GPS & Simulation',
+        desc: 'Clear LIVE_GPS, DEMO SIM, and scheduled modes.',
         tone: 'teal',
       },
       {
         key: 'etas',
-        title: 'Stop-by-Stop ETA Estimates',
-        desc: 'Computes remaining arrival times from live shuttle progress with explicit freshness timestamps and stale warnings.',
+        title: 'Stop-by-Stop ETAs',
+        desc: 'Live arrival estimates with freshness badges.',
         tone: 'navy',
       },
       {
         key: 'seats',
         title: 'Seat Alert Occupancy',
-        desc: 'Official driver-confirmed EMPTY, MODERATE, and FULL status separated cleanly from student crowd reports.',
+        desc: 'Driver-verified EMPTY, MODERATE, and FULL status.',
         tone: 'teal',
       },
       {
         key: 'shifts',
-        title: 'Schedules & Transport Alerts',
-        desc: 'Morning To IST and Afternoon From IST timetables paired with route-scoped delay notices and 20-min stop check-ins.',
+        title: 'Schedules & Alerts',
+        desc: 'Daily timetables, alerts, and 20-min check-ins.',
         tone: 'navy',
       },
     ],

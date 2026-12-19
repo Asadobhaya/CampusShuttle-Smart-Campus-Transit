@@ -322,17 +322,17 @@ export default function LandingPage() {
       {/* SECTION 2: INTERACTIVE FEATURES EXPLANATION */}
       <section id="section-features" className="container py-4 py-md-5">
         <div className="cs-card p-3 p-md-5 overflow-hidden">
-          <div className="row align-items-center g-4 g-lg-5">
-            <div className="col-lg-5 min-w-0">
+          <div className="row align-items-stretch g-4 g-lg-5">
+            <div className="col-lg-5 min-w-0 d-flex flex-column">
               <span className="text-uppercase fw-bold small cs-eyebrow">
                 {featuresSection.eyebrow}
               </span>
-              <h2 className="h3 fw-bold mt-1 mb-3">{featuresSection.heading}</h2>
-              <p className="small cs-text-muted mb-4">
-                Select any capability to preview how CampusShuttle separates verified telemetry from scheduled estimates.
+              <h2 className="h3 fw-bold mt-1 mb-2">{featuresSection.heading}</h2>
+              <p className="small cs-text-muted mb-3">
+                Select a capability to preview live features.
               </p>
 
-              <div className="d-flex flex-column gap-2">
+              <div className="d-flex flex-column gap-2 flex-grow-1 justify-content-between">
                 {featuresSection.items.map(({ key, title, desc, tone }) => {
                   const Icon = FEATURE_ICONS[key] || Navigation;
                   const active = activeFeatureKey === key;
@@ -359,9 +359,9 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="col-lg-7 min-w-0">
+            <div className="col-lg-7 min-w-0 d-flex">
               <div
-                className="p-3 p-md-4 rounded-3 border overflow-hidden"
+                className="p-3 p-md-4 rounded-3 border overflow-hidden w-100 h-100"
                 style={{ backgroundColor: 'var(--cs-surface-subtle)', borderColor: 'var(--cs-border)' }}
               >
                 {activeFeatureKey === 'seats' ? (
