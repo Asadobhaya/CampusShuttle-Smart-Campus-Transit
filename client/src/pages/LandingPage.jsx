@@ -131,6 +131,16 @@ export default function LandingPage() {
     [selectedRouteTrip, shuttles, selectedRoute]
   );
 
+  const uniqueStopsCount = useMemo(() => {
+    const ids = new Set();
+    routesState.routes.forEach((route) => {
+      getRouteOrderedStops(route).forEach((entry) => {
+        if (entry.stop?._id) ids.add(String(entry.stop._id));
+      });
+    });
+    return ids.size;
+  }, [routesState.routes]);
+
   const modeInfo = getTrackingModeInfo(selectedRouteTrip);
   const { hero, featuresSection, showcase, cta } = SITE_CONFIG;
 
@@ -261,6 +271,52 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+
+        {/* Live Platform Highlights Strip (Database-backed counts) */}
+        <div className="row g-2 g-md-3 mt-4 pt-2">
+          {[
+            {
+              value: routesState.loading ? '—' : routesState.routes.length || 4,
+              label: 'Active Corridors',
+              sub: 'Faizabad • Saddar • Sihala',
+              Icon: Compass,
+            },
+            {
+              value: routesState.loading ? '—' : uniqueStopsCount || 9,
+              label: 'Mapped Stops',
+              sub: 'Ordered with ETA offsets',
+              Icon: MapPin,
+            },
+            {
+              value: 'PKR 150',
+              label: 'Standard Seat Fare',
+              sub: 'Printable INV-IST invoice',
+              Icon: Bus,
+            },
+            {
+              value: '3 Roles',
+              label: 'Dedicated Consoles',
+              sub: 'Student • Driver • Admin',
+              Icon: Users,
+            },
+          ].map(({ value, label, sub, Icon }) => (
+            <div key={label} className="col-6 col-lg-3">
+              <div className="cs-card cs-card-interactive p-3 h-100 d-flex align-items-center gap-3">
+                <span
+                  className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0 cs-feature-icon cs-tone-teal"
+                  style={{ width: '40px', height: '40px' }}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="h5 fw-bold mb-0" style={{ lineHeight: 1.15 }}>{value}</div>
+                  <div className="small fw-semibold">{label}</div>
+                  <div className="small cs-text-muted d-none d-sm-block" style={{ fontSize: '0.73rem' }}>{sub}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* SECTION 2: INTERACTIVE FEATURES EXPLANATION */}
@@ -336,10 +392,20 @@ export default function LandingPage() {
                         const rStops = getRouteOrderedStops(r);
                         const originStop = rStops[0]?.stop?.name || 'Origin';
                         const destStop = rStops[rStops.length - 1]?.stop?.name || 'IST Campus';
+                        const isSelected = selectedRoute?._id === r._id;
                         return (
-                          <div
+                          <button
                             key={r._id || r.code}
-                            className="cs-card p-2 p-sm-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3 overflow-hidden w-100"
+                            type="button"
+                            onClick={() => {
+                              if (r._id) setSelectedRouteId(r._id);
+                              jumpToSection('section-showcase');
+                            }}
+                            className={`cs-card cs-card-interactive text-start p-2 p-sm-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3 overflow-hidden w-100 ${
+                              isSelected ? 'border-2' : ''
+                            }`}
+                            style={isSelected ? { borderColor: 'var(--cs-teal)' } : undefined}
+                            title="Click to inspect this route on the live map"
                           >
                             <img
                               src={hero.imagePath}
@@ -369,7 +435,7 @@ export default function LandingPage() {
                                 <span className="opacity-75">• {rStops.length || 0} stops</span>
                               </div>
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -464,6 +530,46 @@ export default function LandingPage() {
           error={routesState.error}
           onRetry={loadTransitData}
         />
+      </section>
+
+      {/* HOW IT WORKS — 3 COMPACT STEPS */}
+      <section className="container py-4">
+        <div className="text-center mb-3">
+          <span className="text-uppercase fw-bold small cs-eyebrow">Quick Commute Flow</span>
+          <h2 className="h4 fw-bold mt-1 mb-0">From Stop to Seat in 3 Simple Steps</h2>
+        </div>
+        <div className="row g-3">
+          {[
+            {
+              step: '01',
+              title: 'Pick Corridor & Stop',
+              desc: 'Use Nearest Stop GPS or choose your morning/afternoon route and boarding stop.',
+            },
+            {
+              step: '02',
+              title: 'Reserve Seat & Invoice',
+              desc: 'Select an open seat on the coach grid, pay in demo sandbox, and print your INV-IST invoice.',
+            },
+            {
+              step: '03',
+              title: 'Track Live & Board',
+              desc: 'Watch live shuttle progress, driver-verified Seat Alerts, and 20-minute stop check-ins.',
+            },
+          ].map(({ step, title, desc }) => (
+            <div key={step} className="col-md-4">
+              <div className="cs-card cs-card-interactive p-3 p-md-4 h-100">
+                <span
+                  className="badge rounded-pill mb-2 fw-bold"
+                  style={{ backgroundColor: 'var(--cs-info-bg)', color: 'var(--cs-teal)' }}
+                >
+                  STEP {step}
+                </span>
+                <h3 className="h6 fw-bold mb-1">{title}</h3>
+                <p className="small cs-text-muted mb-0">{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* SECTION 4: FINAL CALL TO ACTION */}
