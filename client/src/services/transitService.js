@@ -98,4 +98,42 @@ export const transitService = {
     const { data } = await api.patch('/notifications/read-all');
     return data;
   },
+
+  // Seat Booking & Invoice APIs
+  async getSeatAvailability(shuttleId, travelDate) {
+    const { data } = await api.get('/bookings/availability', {
+      params: { shuttleId, travelDate },
+    });
+    return data;
+  },
+
+  async getMyBookings() {
+    const { data } = await api.get('/bookings/my');
+    return data;
+  },
+
+  async getAllBookings() {
+    const { data } = await api.get('/bookings');
+    return data;
+  },
+
+  async createBooking(payload) {
+    const { data } = await api.post('/bookings', payload);
+    return data;
+  },
+
+  async payForBooking(id, payload) {
+    const { data } = await api.post(`/bookings/${id}/pay`, payload);
+    return data;
+  },
+
+  async getBookingInvoice(id) {
+    const { data } = await api.get(`/bookings/${id}/invoice`);
+    return data;
+  },
+
+  async cancelBooking(id) {
+    const { data } = await api.delete(`/bookings/${id}`);
+    return data;
+  },
 };

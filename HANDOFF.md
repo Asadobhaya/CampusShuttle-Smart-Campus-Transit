@@ -1,13 +1,12 @@
 # CampusShuttle — Final Handoff
 
 ## Project Summary
-**CampusShuttle — Smart Campus & Faizabad Commute Tracker** (Team Khaksar, IST Islamabad) is a full-stack MERN transportation platform featuring a 4-section landing experience with real shuttle photography, interactive Leaflet + OpenStreetMap corridor tracking, Socket.IO real-time updates, and Student, Driver, and Admin consoles.
+**CampusShuttle — Smart Campus & Faizabad Commute Tracker** (Team Khaksar, IST Islamabad) is a full-stack MERN transportation platform featuring an interactive Leaflet + OpenStreetMap corridor map, Socket.IO real-time updates, Student/Driver/Admin consoles, **Student Seat Booking**, and **Payment & Printable Invoice Issuance** (`INV-IST-...`, Academic Demo Sandbox).
 
 ## Repository Map
-- `client/`: React 18 + Vite + Bootstrap 5 frontend (`tokens.css`, `global.css`, `siteConfig.js`, `StaticHeroSvg.jsx`, `StudentMapSection.jsx`, Student/Driver/Admin consoles, Light/Dark themes).
-- `server/`: Express + Mongoose + Socket.IO backend (10 Mongoose models, JWT HTTP-only cookies + CSRF origin guard, `userIdentity.js` uniqueness checks, ETA service, Demo Simulation Engine, user delete + CSV delay logs, seed script, automated tests).
-- `docs/`: `PROJECT_SPEC.md`, `ARCHITECTURE.md`, `API_REFERENCE.md`, `HCI_Case_Study.md`, `USABILITY_TEST_PLAN.md`, `PRESENTATION_NOTES.md`, `CampusShuttle_Project_File_Guide.pdf`.
-- `postman/`: `CampusShuttle.postman_collection.json`.
+- `client/`: React 18 + Vite + Bootstrap 5 frontend (`tokens.css`, `global.css`, `StudentDashboard.jsx`, `SeatBookingPanel.jsx`, `InvoiceModal.jsx`, `DriverDashboard.jsx`, `AdminDashboard.jsx`, `AdminBookingsPanel.jsx`, Light/Dark themes).
+- `server/`: Express + Mongoose + Socket.IO backend (11 Mongoose models including `SeatBooking`, JWT HTTP-only cookies + CSRF origin guard, CORS `403` error handling, `errorHandler.js` CastError/ValidationError normalization, ETA service, Demo Simulation Engine, CSV delay logs, tests).
+- `docs/`: `QA_AUDIT_REPORT.md`, `TEST_PLAN.md`, `PROJECT_SPEC.md`, `ARCHITECTURE.md`, `API_REFERENCE.md`, `HCI_Case_Study.md`, `USABILITY_TEST_PLAN.md`, `PRESENTATION_NOTES.md`, `CampusShuttle_Project_File_Guide.pdf`.
 - Root: `README.md`, `package.json`, `.gitignore`, `.env.example`, `PROJECT_STATUS.md`, `HANDOFF.md`.
 
 ## Local Run (Windows PowerShell)
@@ -22,5 +21,7 @@
 - **Admin:** `transport.admin@ist.edu.pk` / `IstAdmin#2025`
 
 ## Notes & Next Steps
-- Push latest UI/3D updates to GitHub (`git add . && git commit && git push origin main`) when ready to sync the remote repository.
-- Run `npm test` once `mongodb-memory-server` is cached if full MongoDB integration test execution is needed locally.
+- Run fast tests anytime without downloading MongoDB binaries:
+  `node --test server/tests/health.test.js server/tests/unitGuardsAndCsv.test.js server/tests/phase6SocketAndSim.test.js server/tests/bookingAndErrorHandler.test.js`
+- Commit and push the latest Seat Booking, Invoice, and QA fixes to GitHub (`git add . && git commit && git push origin main`) when ready.
+- Real payment gateways (EasyPaisa/JazzCash APIs) and physical bus GPS hardware remain outside local academic demo scope.

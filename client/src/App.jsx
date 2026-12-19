@@ -20,7 +20,7 @@ export default function App() {
         <SocketProvider>
           <BrowserRouter>
           <Toaster
-            position="top-right"
+            position="bottom-right"
             toastOptions={{
               duration: 4000,
               style: {

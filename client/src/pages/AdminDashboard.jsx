@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bus,
   LayoutDashboard,
+  Receipt,
   RefreshCw,
   Route as RouteIcon,
   Shield,
@@ -19,6 +20,7 @@ import AdminRoutesStopsPanel from '../components/admin/AdminRoutesStopsPanel';
 import AdminFleetSchedulesPanel from '../components/admin/AdminFleetSchedulesPanel';
 import AdminUsersPanel from '../components/admin/AdminUsersPanel';
 import AdminDelayLogsPanel from '../components/admin/AdminDelayLogsPanel';
+import AdminBookingsPanel from '../components/admin/AdminBookingsPanel';
 import { formatShortTime } from '../utils/transitUtils';
 
 const ADMIN_TABS = [
@@ -26,6 +28,7 @@ const ADMIN_TABS = [
   { id: 'routes', label: 'Routes & Stops', Icon: RouteIcon },
   { id: 'fleet', label: 'Shuttles & Shifts', Icon: Bus },
   { id: 'users', label: 'Users & Approvals', Icon: Users },
+  { id: 'bookings', label: 'Bookings & Invoices', Icon: Receipt },
   { id: 'logs', label: 'Alerts & CSV Logs', Icon: AlertTriangle },
 ];
 
@@ -253,6 +256,8 @@ export default function AdminDashboard() {
           onChanged={refreshAll}
         />
       )}
+
+      {activeTab === 'bookings' && <AdminBookingsPanel />}
 
       {activeTab === 'logs' && (
         <AdminDelayLogsPanel

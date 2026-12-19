@@ -9,6 +9,7 @@ import {
   Navigation,
   RefreshCw,
   Star,
+  Ticket,
   UserCheck,
   Users,
   WifiOff,
@@ -22,6 +23,7 @@ import StatusBadge from '../components/ui/StatusBadge';
 import EtaOverviewCards from '../components/student/EtaOverviewCards';
 import StudentMapSection from '../components/student/StudentMapSection';
 import SeatAlertPanel from '../components/student/SeatAlertPanel';
+import SeatBookingPanel from '../components/student/SeatBookingPanel';
 import ScheduleSection from '../components/student/ScheduleSection';
 import StopCheckInPanel from '../components/student/StopCheckInPanel';
 import DriverDirectorySection from '../components/student/DriverDirectorySection';
@@ -49,6 +51,7 @@ function readFavoriteCommute() {
 
 const TABS = [
   { id: 'overview', label: 'Live Map & ETA', Icon: Navigation },
+  { id: 'book-seat', label: 'Book Seat & Invoices', Icon: Ticket },
   { id: 'seat-alert', label: 'Seat Alert', Icon: Users },
   { id: 'schedules', label: 'Schedules', Icon: Calendar },
   { id: 'check-in', label: 'Stop Check-In', Icon: MapPin },
@@ -832,6 +835,15 @@ export default function StudentDashboard() {
             onRetry={loadTrips}
           />
         </div>
+      )}
+
+      {activeTab === 'book-seat' && (
+        <SeatBookingPanel
+          routes={routesState.items}
+          shuttles={shuttlesState.items}
+          schedules={schedulesState.items}
+          selectedRouteId={selectedRoute?._id || ''}
+        />
       )}
 
       {activeTab === 'seat-alert' && (

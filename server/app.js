@@ -6,6 +6,7 @@ import { env, validateEnv } from './config/env.js';
 import { getDatabaseStatus } from './config/db.js';
 import { csrfOriginGuard } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { AppError } from './utils/errors.js';
 
 import authRoutes from './routes/authRoutes.js';
 import stopRoutes from './routes/stopRoutes.js';
@@ -19,6 +20,7 @@ import alertRoutes from './routes/alertRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import driverRoutes from './routes/driverRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -30,7 +32,7 @@ export function createApp() {
         if (!origin || env.allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error('Origin not allowed by CORS policy.'));
+        return callback(new AppError('Origin not allowed by CORS policy.', 403));
       },
       credentials: true,
     })
@@ -69,6 +71,7 @@ export function createApp() {
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/drivers', driverRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/bookings', bookingRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

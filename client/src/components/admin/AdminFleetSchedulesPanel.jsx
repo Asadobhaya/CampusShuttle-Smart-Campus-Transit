@@ -200,7 +200,7 @@ export default function AdminFleetSchedulesPanel({
         <form onSubmit={handleSaveShuttle} className="p-3 rounded border mb-4" style={{ borderColor: 'var(--cs-border)' }}>
           <h3 className="h6 fw-bold mb-3">{editingShuttleId ? 'Edit Shuttle' : 'Add New Shuttle'}</h3>
           <div className="row g-2 mb-3">
-            <div className="col-sm-6 col-md-2">
+            <div className="col-sm-6 col-md-4 col-lg-2">
               <label htmlFor="sh-bus" className="form-label small fw-semibold mb-1">Bus Number</label>
               <input
                 id="sh-bus"
@@ -212,7 +212,7 @@ export default function AdminFleetSchedulesPanel({
                 required
               />
             </div>
-            <div className="col-sm-6 col-md-2">
+            <div className="col-sm-6 col-md-4 col-lg-2">
               <label htmlFor="sh-plate" className="form-label small fw-semibold mb-1">Plate Number</label>
               <input
                 id="sh-plate"
@@ -224,7 +224,7 @@ export default function AdminFleetSchedulesPanel({
                 required
               />
             </div>
-            <div className="col-6 col-md-1">
+            <div className="col-6 col-md-4 col-lg-1">
               <label htmlFor="sh-cap" className="form-label small fw-semibold mb-1">Cap.</label>
               <input
                 id="sh-cap"
@@ -237,7 +237,7 @@ export default function AdminFleetSchedulesPanel({
                 required
               />
             </div>
-            <div className="col-6 col-md-2">
+            <div className="col-6 col-md-4 col-lg-2">
               <label htmlFor="sh-state" className="form-label small fw-semibold mb-1">Service State</label>
               <select
                 id="sh-state"
@@ -251,7 +251,7 @@ export default function AdminFleetSchedulesPanel({
                 <option value="OFFLINE">OFFLINE</option>
               </select>
             </div>
-            <div className="col-sm-6 col-md-2">
+            <div className="col-sm-6 col-md-4 col-lg-2">
               <label htmlFor="sh-driver" className="form-label small fw-semibold mb-1">Driver</label>
               <select
                 id="sh-driver"
@@ -267,7 +267,7 @@ export default function AdminFleetSchedulesPanel({
                 ))}
               </select>
             </div>
-            <div className="col-sm-6 col-md-3">
+            <div className="col-sm-6 col-md-4 col-lg-3">
               <label htmlFor="sh-route" className="form-label small fw-semibold mb-1">Route</label>
               <select
                 id="sh-route"

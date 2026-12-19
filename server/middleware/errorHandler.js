@@ -9,7 +9,18 @@ export function notFoundHandler(req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
-  const statusCode = err.statusCode || err.status || 500;
+  let statusCode = err.statusCode || err.status || 500;
+  let message = err.message || 'Request failed.';
+
+  if (err.name === 'CastError') {
+    statusCode = 400;
+    message = `Invalid identifier format for field "${err.path}".`;
+  } else if (err.name === 'ValidationError') {
+    statusCode = 400;
+    message = Object.values(err.errors || {})
+      .map((e) => e.message)
+      .join(' ') || 'Validation failed.';
+  }
 
   if (statusCode >= 500) {
     logger.error('Unhandled server error:', err.message);
@@ -19,7 +30,7 @@ export function errorHandler(err, req, res, _next) {
     success: false,
     message: statusCode >= 500 && env.isProduction
       ? 'An unexpected server error occurred.'
-      : err.message || 'Request failed.',
+      : message,
   };
 
   if (err.errors && Array.isArray(err.errors)) {
