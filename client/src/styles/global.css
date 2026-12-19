@@ -1267,5 +1267,51 @@ h1, h2, h3, h4, .cs-heading {
   }
 }
 
+/* Compact Chatzy AI widget button on laptop & mobile */
+:root {
+  --chatzy-icon-width: 48px !important;
+  --chatzy-icon-height: 48px !important;
+}
+
+.chatzy-chatbot-wrapper {
+  margin: 1rem !important;
+}
+
+.chatzy-chatbot-icon {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.chatzy-chatbot-icon img,
+.chatzy-chatbot-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.chatzy-message-bubble {
+  max-width: 240px !important;
+  font-size: 13px !important;
+  padding: 0.6em 0.8em !important;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --chatzy-icon-width: 44px !important;
+    --chatzy-icon-height: 44px !important;
+  }
+
+  .chatzy-chatbot-wrapper {
+    bottom: 4.5rem !important;
+    right: 0 !important;
+    margin: 0.75rem !important;
+  }
+
+  .chatzy-chatbot-icon {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
 
 
