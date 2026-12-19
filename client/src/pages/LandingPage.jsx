@@ -242,13 +242,13 @@ export default function LandingPage() {
                 <span className="small fw-bold text-uppercase cs-text-muted">
                   Shuttle System Highlights
                 </span>
-                <div className="d-flex flex-wrap gap-1" role="group" aria-label="Shuttle system highlights">
+                <div className="cs-pill-row-3 d-sm-flex flex-wrap gap-1 w-100 w-sm-auto" role="group" aria-label="Shuttle system highlights">
                   {SHUTTLE_HOTSPOTS.map((hs) => (
                     <button
                       key={hs.id}
                       type="button"
                       onClick={() => setActiveHighlightId(hs.id)}
-                      className={`btn btn-sm rounded-pill px-3 ${
+                      className={`btn btn-sm rounded-pill px-2 px-sm-3 ${
                         activeHighlightId === hs.id ? 'cs-btn-primary' : 'btn-outline-secondary'
                       }`}
                       aria-pressed={activeHighlightId === hs.id}
@@ -490,22 +490,22 @@ export default function LandingPage() {
               <p className="small cs-dash-hero-sub mb-4" style={{ maxWidth: '42rem' }}>
                 {cta.subtitle}
               </p>
-              <div className="d-flex flex-wrap gap-2">
+              <div className="d-flex flex-column flex-sm-row flex-wrap gap-2">
                 {isAuthenticated ? (
                   <Link
                     to={getRoleHomePath(user.role)}
-                    className="btn cs-btn-primary cs-btn-touch px-4"
+                    className="btn cs-btn-primary cs-btn-touch px-4 justify-content-center"
                   >
                     <span>Open {user.role} Hub</span>
                     <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                 ) : (
                   <>
-                    <Link to="/register" className="btn cs-btn-primary cs-btn-touch px-4">
+                    <Link to="/register" className="btn cs-btn-primary cs-btn-touch px-4 justify-content-center">
                       <span>Student Sign Up</span>
                       <ArrowRight size={18} aria-hidden="true" />
                     </Link>
-                    <Link to="/login" className="btn btn-outline-light-soft cs-btn-touch px-4">
+                    <Link to="/login" className="btn btn-outline-light-soft cs-btn-touch px-4 justify-content-center">
                       <span>Sign In</span>
                     </Link>
                   </>

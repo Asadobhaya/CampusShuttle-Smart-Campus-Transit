@@ -1097,10 +1097,17 @@ h1, h2, h3, h4, .cs-heading {
 
 .cs-seat-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 22px 1fr 1fr;
-  gap: 0.45rem;
+  grid-template-columns: 1fr 1fr 44px 1fr 1fr;
+  gap: 0.4rem;
   margin-bottom: 0.45rem;
   align-items: center;
+}
+
+.cs-seat-row > .text-center,
+.cs-seat-aisle {
+  white-space: nowrap;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.03em;
 }
 
 .cs-seat-btn {
@@ -1161,6 +1168,67 @@ h1, h2, h3, h4, .cs-heading {
   }
   .cs-no-print {
     display: none !important;
+  }
+}
+
+/* Mobile neat alignment: eliminate orphan 2+1 / 3+1 rows & bottom-nav overlap */
+@media (max-width: 575.98px) {
+  .cs-pill-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .cs-pill-row-3 .btn {
+    width: 100%;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.25rem !important;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .cs-view-toggle-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .cs-view-toggle-3 .btn {
+    width: 100%;
+    font-size: 0.75rem;
+    padding: 0.45rem 0.3rem !important;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  .cs-route-grid-mobile,
+  .cs-bookings-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+    overflow-x: visible;
+  }
+
+  .cs-route-grid-mobile .cs-tab-btn,
+  .cs-bookings-filter .cs-tab-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.76rem;
+    padding: 0.45rem 0.4rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 767.98px) {
+  main#main-content {
+    padding-bottom: 5rem;
   }
 }
 

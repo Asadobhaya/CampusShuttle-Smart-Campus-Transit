@@ -105,7 +105,7 @@ export default function AdminBookingsPanel() {
       </div>
 
       <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2 mb-3">
-        <div className="cs-tab-strip mb-0">
+        <div className="cs-tab-strip cs-bookings-filter mb-0">
           {['ALL', 'PAID', 'UNPAID', 'CANCELLED'].map((st) => (
             <button
               key={st}

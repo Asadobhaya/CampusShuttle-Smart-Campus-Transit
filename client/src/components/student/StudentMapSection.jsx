@@ -195,34 +195,34 @@ export default function StudentMapSection({
           </p>
         </div>
 
-        <div className="d-flex flex-wrap align-items-center gap-2">
+        <div className="cs-view-toggle-3 d-sm-flex flex-wrap align-items-center gap-2">
           <button
             type="button"
-            className={`btn btn-sm cs-btn-touch px-3 ${
+            className={`btn btn-sm cs-btn-touch px-2 px-sm-3 justify-content-center ${
               viewMode === 'split' ? 'cs-btn-primary' : 'btn-outline-secondary'
             }`}
             onClick={() => setViewMode('split')}
           >
-            <MapIcon size={16} aria-hidden="true" />
+            <MapIcon size={15} className="flex-shrink-0" aria-hidden="true" />
             <span>Map + List</span>
           </button>
           <button
             type="button"
-            className={`btn btn-sm cs-btn-touch px-3 ${
+            className={`btn btn-sm cs-btn-touch px-2 px-sm-3 justify-content-center ${
               viewMode === 'list' ? 'cs-btn-primary' : 'btn-outline-secondary'
             }`}
             onClick={() => setViewMode('list')}
           >
-            <List size={16} aria-hidden="true" />
-            <span>Text / List Only</span>
+            <List size={15} className="flex-shrink-0" aria-hidden="true" />
+            <span>Text / List</span>
           </button>
           {viewMode === 'split' && (
             <button
               type="button"
-              className="btn btn-sm btn-outline-secondary cs-btn-touch px-3"
+              className="btn btn-sm btn-outline-secondary cs-btn-touch px-2 px-sm-3 justify-content-center"
               onClick={() => setFitTrigger((c) => c + 1)}
             >
-              <Maximize2 size={16} aria-hidden="true" />
+              <Maximize2 size={15} className="flex-shrink-0" aria-hidden="true" />
               <span>Fit Route</span>
             </button>
           )}
@@ -231,7 +231,7 @@ export default function StudentMapSection({
 
       {/* Route Selection Pills */}
       <div className="mb-3" role="group" aria-label="Select corridor route">
-        <div className="cs-tab-strip">
+        <div className="cs-tab-strip cs-route-grid-mobile">
           {routes.map((route) => {
             const active = route._id === selectedRoute._id;
             return (
