@@ -143,7 +143,7 @@ export default function LandingPage() {
       {/* Compact Sticky Section Navigation Rail */}
       <div className="container pt-3 d-flex justify-content-center">
         <nav
-          className="cs-section-rail px-2 py-1 d-inline-flex flex-wrap align-items-center justify-content-center gap-1"
+          className="cs-section-rail px-2 py-1 d-sm-inline-flex flex-wrap align-items-center justify-content-center gap-1"
           aria-label="Landing page sections"
         >
           {LANDING_SECTIONS.map((sec, idx) => {
