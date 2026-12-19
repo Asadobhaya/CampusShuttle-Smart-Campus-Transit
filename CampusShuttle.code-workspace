@@ -1,0 +1,41 @@
+{
+  "folders": [
+    {
+      "name": "1. HTML & Logo (client)",
+      "path": "client"
+    },
+    {
+      "name": "2. CSS & Colors (styles)",
+      "path": "client/src/styles"
+    },
+    {
+      "name": "3. Pages (JSX + Bootstrap)",
+      "path": "client/src/pages"
+    },
+    {
+      "name": "4. Components (UI / Booking / Invoice)",
+      "path": "client/src/components"
+    },
+    {
+      "name": "5. Backend JS & MongoDB (server)",
+      "path": "server"
+    },
+    {
+      "name": "6. Viva Cheat Sheet & Docs",
+      "path": "docs"
+    },
+    {
+      "name": "7. Full Project Root",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "explorer.compactFolders": false,
+    "files.exclude": {
+      "**/.git": true,
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/package-lock.json": true
+    }
+  }
+}
