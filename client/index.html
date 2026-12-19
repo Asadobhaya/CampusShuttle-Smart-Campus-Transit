@@ -25,6 +25,82 @@
       class="chatzy_widget_script"
       defer
     ></script>
+    <script>
+      (function () {
+        var STYLE_ID = 'cs-chatzy-pill-style';
+        var SHADOW_CSS = [
+          '.cz-greeting { display: none !important; }',
+          '.cz-root { bottom: 16px !important; right: 16px !important; }',
+          '.cz-launcher {',
+          '  width: auto !important;',
+          '  height: auto !important;',
+          '  min-width: 0 !important;',
+          '  padding: 8px 14px !important;',
+          '  border-radius: 999px !important;',
+          '  background: rgba(20, 43, 74, 0.76) !important;',
+          '  backdrop-filter: blur(10px) !important;',
+          '  -webkit-backdrop-filter: blur(10px) !important;',
+          '  border: 1px solid rgba(45, 212, 191, 0.65) !important;',
+          '  box-shadow: 0 6px 18px rgba(13, 24, 41, 0.24) !important;',
+          '  display: inline-flex !important;',
+          '  align-items: center !important;',
+          '  gap: 7px !important;',
+          '  cursor: pointer !important;',
+          '  transition: background 0.15s ease, transform 0.15s ease !important;',
+          '}',
+          '.cz-launcher:hover { background: rgba(8, 127, 140, 0.88) !important; transform: translateY(-1px) !important; }',
+          '.cz-launcher .cz-launcher-face { display: none !important; }',
+          '.cz-launcher::before {',
+          '  content: "";',
+          '  width: 7px;',
+          '  height: 7px;',
+          '  border-radius: 50%;',
+          '  background: #2dd4bf;',
+          '  flex-shrink: 0;',
+          '}',
+          '.cz-launcher::after {',
+          '  content: "CampusShuttle-AI";',
+          '  font-family: Inter, system-ui, -apple-system, sans-serif;',
+          '  font-size: 12.5px;',
+          '  font-weight: 700;',
+          '  line-height: 1;',
+          '  color: #ffffff;',
+          '  white-space: nowrap;',
+          '}',
+          '.cz-open .cz-launcher::before { display: none !important; }',
+          '.cz-open .cz-launcher::after { content: "Close" !important; }',
+          '.cz-open .cz-launcher-close { position: static !important; transform: none !important; opacity: 1 !important; width: 14px !important; height: 14px !important; color: #fff !important; }',
+          '@media (max-width: 767px) {',
+          '  .cz-root { bottom: 72px !important; right: 12px !important; }',
+          '  .cz-launcher { padding: 7px 12px !important; }',
+          '  .cz-launcher::after { font-size: 11.5px; }',
+          '}',
+        ].join('\n');
+
+        function applyPillStyle() {
+          var host = document.getElementById('chatzy-shadow-host');
+          if (!host || !host.shadowRoot) return false;
+          if (!host.shadowRoot.getElementById(STYLE_ID)) {
+            var style = document.createElement('style');
+            style.id = STYLE_ID;
+            style.textContent = SHADOW_CSS;
+            host.shadowRoot.appendChild(style);
+          }
+          return true;
+        }
+
+        if (!applyPillStyle()) {
+          var observer = new MutationObserver(function () {
+            if (applyPillStyle()) observer.disconnect();
+          });
+          observer.observe(document.documentElement, { childList: true, subtree: true });
+          setTimeout(function () {
+            applyPillStyle();
+            observer.disconnect();
+          }, 15000);
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
