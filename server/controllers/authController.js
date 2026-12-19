@@ -45,6 +45,7 @@ export const registerStudent = asyncHandler(async (req, res) => {
   res.status(201).json({
     success: true,
     message: 'Student account registered successfully.',
+    token,
     user: sanitizeUser(user),
   });
 });
@@ -85,6 +86,7 @@ export const login = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Signed in successfully.',
+    token,
     user: sanitizeUser(user),
   });
 });

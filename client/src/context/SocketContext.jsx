@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
+import { getStoredAuthToken } from '../services/api';
 
 const SocketContext = createContext(null);
 
@@ -41,8 +42,10 @@ export function SocketProvider({ children }) {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || '/';
     setConnectionStatus('connecting');
 
+    const token = getStoredAuthToken();
     const client = io(socketUrl, {
       withCredentials: true,
+      ...(token ? { auth: { token } } : {}),
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,

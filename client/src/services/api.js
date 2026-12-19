@@ -1,6 +1,31 @@
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const AUTH_TOKEN_KEY = 'cs_auth_token';
+
+export function getStoredAuthToken() {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuthToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+export function clearStoredAuthToken() {
+  setStoredAuthToken(null);
+}
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -9,6 +34,15 @@ export const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+// Attach Bearer token fallback for browsers that block cross-site cookies (e.g. iOS Safari/Chrome ITP)
+api.interceptors.request.use((config) => {
+  const token = getStoredAuthToken();
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 let onUnauthorizedCallback = null;

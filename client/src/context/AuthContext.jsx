@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { authService } from '../services/authService';
-import { registerUnauthorizedHandler } from '../services/api';
+import {
+  clearStoredAuthToken,
+  registerUnauthorizedHandler,
+  setStoredAuthToken,
+} from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -22,6 +26,7 @@ export function AuthProvider({ children }) {
       setUser(data.user || null);
       return data.user || null;
     } catch {
+      clearStoredAuthToken();
       setUser(null);
       return null;
     } finally {
@@ -35,6 +40,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     registerUnauthorizedHandler((message) => {
+      clearStoredAuthToken();
       setUser((prev) => {
         if (prev) {
           toast.error(message || 'Your session expired. Please sign in again.');
@@ -46,12 +52,14 @@ export function AuthProvider({ children }) {
 
   const login = async (credentials) => {
     const data = await authService.login(credentials);
+    if (data.token) setStoredAuthToken(data.token);
     setUser(data.user);
     return data.user;
   };
 
   const register = async (payload) => {
     const data = await authService.register(payload);
+    if (data.token) setStoredAuthToken(data.token);
     setUser(data.user);
     return data.user;
   };
@@ -60,6 +68,7 @@ export function AuthProvider({ children }) {
     try {
       await authService.logout();
     } finally {
+      clearStoredAuthToken();
       setUser(null);
     }
   };
