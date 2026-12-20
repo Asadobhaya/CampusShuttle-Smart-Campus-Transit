@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Armchair,
   CheckCircle2,
   CreditCard,
@@ -48,6 +49,8 @@ export default function SeatBookingPanel({
     loading: false,
     capacity: 40,
     farePkr: 150,
+    occupancy: 'EMPTY',
+    isMarkedFullToday: false,
     bookedSeats: [],
     error: null,
   });
@@ -117,6 +120,8 @@ export default function SeatBookingPanel({
         loading: false,
         capacity: res.capacity || 40,
         farePkr: res.farePkr || 150,
+        occupancy: res.occupancy || 'EMPTY',
+        isMarkedFullToday: Boolean(res.isMarkedFullToday),
         bookedSeats: res.bookedSeats || [],
         error: null,
       });
@@ -156,9 +161,32 @@ export default function SeatBookingPanel({
     const onBookingChanged = () => {
       loadAvailability();
     };
+    const onOccupancyUpdated = (payload) => {
+      if (!payload?.isOfficial) return;
+      if (String(payload.shuttleId) === String(activeShuttle?._id)) {
+        const isFullNow = payload.occupancy === 'FULL' && travelDate === getTodayIso();
+        setAvailability((prev) => ({
+          ...prev,
+          occupancy: payload.occupancy,
+          isMarkedFullToday: isFullNow,
+        }));
+        if (isFullNow) {
+          setPickedSeat(null);
+        }
+      }
+    };
     socket.on('booking:changed', onBookingChanged);
-    return () => socket.off('booking:changed', onBookingChanged);
-  }, [socket, loadAvailability]);
+    socket.on('occupancy:updated', onOccupancyUpdated);
+    return () => {
+      socket.off('booking:changed', onBookingChanged);
+      socket.off('occupancy:updated', onOccupancyUpdated);
+    };
+  }, [socket, loadAvailability, activeShuttle?._id, travelDate]);
+
+  const isFullForSelectedDate =
+    Boolean(availability.isMarkedFullToday) ||
+    (travelDate === getTodayIso() &&
+      (availability.occupancy === 'FULL' || activeShuttle?.occupancy === 'FULL'));
 
   const bookedSeatMap = useMemo(() => {
     const map = new Map();
@@ -367,6 +395,21 @@ export default function SeatBookingPanel({
             </div>
           </div>
 
+          {/* Live FULL Capacity Lock Banner */}
+          {isFullForSelectedDate && (
+            <div
+              className="alert alert-danger d-flex align-items-start gap-2 small mb-3"
+              role="alert"
+            >
+              <AlertTriangle size={18} className="flex-shrink-0 mt-1" aria-hidden="true" />
+              <div>
+                <strong>Seat booking paused for today:</strong> Shuttle{' '}
+                <strong>{activeShuttle?.busNumber}</strong> is currently marked{' '}
+                <strong>FULL</strong> by the driver. Choose another shuttle or pick a future travel date.
+              </div>
+            </div>
+          )}
+
           {/* Interactive Bus Cabin Seat Grid */}
           {availability.loading ? (
             <LoadingSkeleton lines={5} />
@@ -393,6 +436,7 @@ export default function SeatBookingPanel({
                         seatNum={seatNum}
                         booked={bookedSeatMap.get(seatNum)}
                         isSelected={pickedSeat === seatNum}
+                        lockedFull={isFullForSelectedDate}
                         onPick={() => setPickedSeat(pickedSeat === seatNum ? null : seatNum)}
                       />
                     ) : (
@@ -409,6 +453,7 @@ export default function SeatBookingPanel({
                         seatNum={seatNum}
                         booked={bookedSeatMap.get(seatNum)}
                         isSelected={pickedSeat === seatNum}
+                        lockedFull={isFullForSelectedDate}
                         onPick={() => setPickedSeat(pickedSeat === seatNum ? null : seatNum)}
                       />
                     ) : (
@@ -445,7 +490,11 @@ export default function SeatBookingPanel({
             style={{ backgroundColor: 'var(--cs-surface-subtle)', borderColor: 'var(--cs-border)' }}
           >
             <div className="small">
-              {pickedSeat ? (
+              {isFullForSelectedDate ? (
+                <span className="text-danger fw-semibold">
+                  Shuttle is FULL today — booking is disabled.
+                </span>
+              ) : pickedSeat ? (
                 <>
                   Selected: <strong>Seat #{pickedSeat}</strong> on{' '}
                   <strong>{activeShuttle?.busNumber}</strong> ({travelDate}) •{' '}
@@ -458,7 +507,7 @@ export default function SeatBookingPanel({
             <button
               type="button"
               className="btn cs-btn-primary cs-btn-touch px-4"
-              disabled={!pickedSeat || reserving}
+              disabled={!pickedSeat || reserving || isFullForSelectedDate}
               onClick={handleReserveSeat}
             >
               <Armchair size={17} aria-hidden="true" />
@@ -678,17 +727,19 @@ export default function SeatBookingPanel({
   );
 }
 
-function SeatButton({ seatNum, booked, isSelected, onPick }) {
+function SeatButton({ seatNum, booked, isSelected, lockedFull, onPick }) {
   const isMine = Boolean(booked?.isMine);
   const isTaken = Boolean(booked) && !isMine;
+  const isDisabled = Boolean(booked) || Boolean(lockedFull);
 
   return (
     <button
       type="button"
-      disabled={Boolean(booked)}
+      disabled={isDisabled}
       onClick={onPick}
       className={`cs-seat-btn ${isSelected ? 'selected' : ''} ${isTaken ? 'taken' : ''} ${isMine ? 'mine' : ''}`}
-      aria-label={`Seat ${seatNum} ${isMine ? '(Your booking)' : isTaken ? '(Booked)' : '(Available)'}`}
+      style={lockedFull && !booked ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
+      aria-label={`Seat ${seatNum} ${isMine ? '(Your booking)' : isTaken ? '(Booked)' : lockedFull ? '(Unavailable - Bus Full)' : '(Available)'}`}
       aria-pressed={isSelected}
     >
       {seatNum}

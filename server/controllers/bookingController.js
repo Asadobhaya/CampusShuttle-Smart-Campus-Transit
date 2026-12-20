@@ -70,17 +70,23 @@ function formatInvoicePayload(booking) {
   };
 }
 
+function getTodayIsoDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export const getSeatAvailability = asyncHandler(async (req, res) => {
   const { shuttleId, travelDate } = req.query;
   const dateStr =
     typeof travelDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(travelDate)
       ? travelDate
-      : new Date().toISOString().slice(0, 10);
+      : getTodayIsoDate();
 
-  const shuttle = await Shuttle.findById(shuttleId).select('busNumber plateNumber capacity assignedRoute');
+  const shuttle = await Shuttle.findById(shuttleId).select('busNumber plateNumber capacity occupancy assignedRoute');
   if (!shuttle) {
     throw new AppError('Shuttle not found.', 404);
   }
+
+  const isMarkedFullToday = shuttle.occupancy === 'FULL' && dateStr === getTodayIsoDate();
 
   const activeBookings = await SeatBooking.find({
     shuttle: shuttle._id,
@@ -100,6 +106,8 @@ export const getSeatAvailability = asyncHandler(async (req, res) => {
     shuttleId: shuttle._id,
     busNumber: shuttle.busNumber,
     capacity: shuttle.capacity || 40,
+    occupancy: shuttle.occupancy || 'EMPTY',
+    isMarkedFullToday,
     travelDate: dateStr,
     farePkr: STANDARD_SEAT_FARE_PKR,
     bookedSeats,
@@ -137,6 +145,14 @@ export const createSeatBooking = asyncHandler(async (req, res) => {
   const maxSeats = shuttle.capacity || 40;
   if (!Number.isInteger(seatNum) || seatNum < 1 || seatNum > maxSeats) {
     throw new AppError(`Seat number must be between 1 and ${maxSeats} for ${shuttle.busNumber}.`, 400);
+  }
+
+  // Block new seat bookings for today if the driver marked this shuttle FULL
+  if (shuttle.occupancy === 'FULL' && travelDate === getTodayIsoDate()) {
+    throw new AppError(
+      `Shuttle ${shuttle.busNumber} is currently marked FULL by the driver for today. Please select another shuttle or a future date.`,
+      409
+    );
   }
 
   const existing = await SeatBooking.findOne({
