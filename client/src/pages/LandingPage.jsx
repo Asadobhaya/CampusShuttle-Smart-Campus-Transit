@@ -542,18 +542,18 @@ export default function LandingPage() {
           {[
             {
               step: '01',
-              title: 'Pick Corridor & Stop',
-              desc: 'Use Nearest Stop GPS or choose your morning/afternoon route and boarding stop.',
+              title: 'Pick Route & Stop',
+              desc: 'Choose a corridor or use Nearest Stop GPS.',
             },
             {
               step: '02',
-              title: 'Reserve Seat & Invoice',
-              desc: 'Select an open seat on the coach grid, pay in demo sandbox, and print your INV-IST invoice.',
+              title: 'Book Seat & Invoice',
+              desc: 'Pick a seat and get an INV-IST invoice.',
             },
             {
               step: '03',
-              title: 'Track Live & Board',
-              desc: 'Watch live shuttle progress, driver-verified Seat Alerts, and 20-minute stop check-ins.',
+              title: 'Track & Board',
+              desc: 'Check live ETAs and Seat Alerts.',
             },
           ].map(({ step, title, desc }) => (
             <div key={step} className="col-md-4">

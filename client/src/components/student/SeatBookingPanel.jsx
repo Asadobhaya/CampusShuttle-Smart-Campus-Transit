@@ -289,7 +289,7 @@ export default function SeatBookingPanel({
             <div className="d-flex align-items-center gap-2">
               <Ticket size={20} style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
               <h2 id="seat-booking-heading" className="h5 fw-bold mb-0">
-                Book Your Shuttle Seat
+                Book a Seat
               </h2>
             </div>
             <span className="cs-status-badge cs-badge-info">
@@ -512,7 +512,7 @@ export default function SeatBookingPanel({
               onClick={handleReserveSeat}
             >
               <Armchair size={17} aria-hidden="true" />
-              <span>{reserving ? 'Reserving...' : 'Reserve Seat & Proceed to Pay'}</span>
+              <span>{reserving ? 'Reserving...' : 'Reserve Seat'}</span>
             </button>
           </div>
         </section>

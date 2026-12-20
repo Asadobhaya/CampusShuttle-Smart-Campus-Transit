@@ -219,7 +219,7 @@ export default function DriverDashboard() {
             </div>
             <div>
               <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <h1 className="h4 fw-bold mb-0 text-white">Driver Operations Console</h1>
+                <h1 className="h4 fw-bold mb-0 text-white">Driver Console</h1>
                 <span className="badge rounded-pill cs-pill-teal">
                   {user?.role === 'ADMIN' ? 'Admin Preview' : 'Approved Driver'}
                 </span>
@@ -252,8 +252,7 @@ export default function DriverDashboard() {
           <div className="position-relative z-1 mt-3 p-2 px-3 cs-dash-kpi small d-flex align-items-center gap-2">
             <Shield size={16} className="text-warning flex-shrink-0" aria-hidden="true" />
             <span>
-              Signed in as ADMIN without a shuttle assignment. Sign in as an approved driver
-              (e.g. <code>tariq.driver@ist.edu.pk</code>) to test driver-assigned trips.
+              ADMIN preview — sign in as a driver (e.g. <code>tariq.driver@ist.edu.pk</code>) for assigned trips.
             </span>
           </div>
         )}

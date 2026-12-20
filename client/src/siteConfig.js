@@ -7,24 +7,21 @@ export const SHUTTLE_HOTSPOTS = [
     id: 'tracking',
     label: 'Live GPS & Sim',
     title: 'Dual-Mode Route Telemetry',
-    detail:
-      'Streams real driver coordinates (LIVE_GPS) or server-side Demo Simulation waypoints with explicit mode badges.',
+    detail: 'Live driver GPS or Demo Simulation with clear badges.',
     localPos: [0, 1.95, 0.2],
   },
   {
     id: 'occupancy',
     label: 'Seat Alert',
     title: 'Driver-Verified Occupancy',
-    detail:
-      'Displays official EMPTY, MODERATE, and FULL seat status confirmed by the assigned driver.',
+    detail: 'Official EMPTY, MODERATE, and FULL status from driver.',
     localPos: [1.05, 1.05, -0.3],
   },
   {
     id: 'eta',
     label: 'ETA & Check-In',
     title: 'Stop ETAs & 20-Min Check-In',
-    detail:
-      'Computes stop-by-stop arrivals and lets students signal waiting demand at their stop.',
+    detail: 'Live stop ETAs and 20-min waiting check-ins.',
     localPos: [0, 0.85, 2.35],
   },
 ];
@@ -41,8 +38,7 @@ export const SITE_CONFIG = {
     badge: 'Institute of Space Technology • Islamabad',
     titlePrefix: 'Your Campus Commute,',
     titleHighlight: 'Without the Guesswork.',
-    subtitle:
-      'Live shuttle tracking, honest ETA timelines, driver-confirmed Seat Alerts, and corridor schedules connecting Faizabad, Rawalpindi, Sihala, and IST Campus.',
+    subtitle: 'Live tracking, ETAs, Seat Alerts, and schedules for IST Islamabad.',
     primaryButton: 'Explore Routes',
     secondaryButton: 'Get Started',
     imagePath: '/images/hero-shuttle.jpg',
@@ -83,15 +79,13 @@ export const SITE_CONFIG = {
   showcase: {
     eyebrow: 'Interactive Map & Telemetry',
     heading: 'Live Corridor Preview',
-    subtitle:
-      'Inspect configured Islamabad corridors, verified OpenStreetMap stop provenance, ETA timelines, and shuttle occupancy directly from MongoDB.',
+    subtitle: 'Live routes, stop ETAs, and seat occupancy from MongoDB.',
   },
 
   cta: {
     eyebrow: 'Ready to Ride',
-    heading: 'Start Your Smarter IST Commute Today.',
-    subtitle:
-      'Sign up as an IST student to view live routes and check in at your stop, or sign in to access Driver and Transport Admin consoles.',
+    heading: 'Ready to Ride?',
+    subtitle: 'Sign up as a student or sign in to your dashboard.',
   },
 
   auth: {
@@ -99,17 +93,17 @@ export const SITE_CONFIG = {
       badge: 'CampusShuttle Portal',
       asideImagePath: '/images/campus-stop.jpg',
       asideTitle: 'Welcome Back',
-      asideSubtitle: 'Track live shuttles, seat status, and daily IST schedules in one place.',
+      asideSubtitle: 'Live shuttles, seats, and IST schedules.',
       heading: 'Sign In',
-      subtitle: 'Access your Student, Driver, or Admin dashboard.',
+      subtitle: 'Student, Driver, or Admin access.',
       emailPlaceholder: 'name@ist.edu.pk',
     },
     register: {
       badge: 'IST Student Signup',
       asideTitle: 'Join CampusShuttle',
-      asideSubtitle: 'Create your student account for live route tracking, stop check-ins, and seat updates.',
-      heading: 'Create Student Account',
-      subtitle: 'Sign up with your IST student email to get started.',
+      asideSubtitle: 'Live routes, seat booking, and alerts.',
+      heading: 'Student Sign Up',
+      subtitle: 'Register with your IST email.',
       namePlaceholder: 'e.g. Malik Asad Obhaya',
       emailPlaceholder: 'malikasad.student@ist.edu.pk',
       regNoPlaceholder: '240201027',

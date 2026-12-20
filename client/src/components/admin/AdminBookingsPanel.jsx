@@ -86,11 +86,11 @@ export default function AdminBookingsPanel() {
           <div className="d-flex align-items-center gap-2">
             <Receipt size={20} style={{ color: 'var(--cs-teal)' }} aria-hidden="true" />
             <h2 id="admin-bookings-heading" className="h5 fw-bold mb-0">
-              Seat Bookings &amp; Issued Invoices ({state.items.length})
+              Bookings &amp; Invoices ({state.items.length})
             </h2>
           </div>
           <div className="small cs-text-muted mt-1">
-            Confirmed Paid Revenue: <strong style={{ color: 'var(--cs-teal)' }}>PKR {paidRevenue}</strong>
+            Paid Revenue: <strong style={{ color: 'var(--cs-teal)' }}>PKR {paidRevenue}</strong>
           </div>
         </div>
 

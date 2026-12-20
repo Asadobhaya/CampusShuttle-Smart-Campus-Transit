@@ -144,7 +144,7 @@ export default function AdminOverviewPanel({
       {/* Real DB-Derived Statistics */}
       <section aria-labelledby="admin-stats-heading">
         <h2 id="admin-stats-heading" className="h5 fw-bold mb-3">
-          Live Database Overview
+          Fleet Overview
         </h2>
 
         {loadingStats && <LoadingSkeleton lines={4} />}
@@ -192,15 +192,14 @@ export default function AdminOverviewPanel({
           <div className="d-flex align-items-center gap-2">
             <Radio size={20} style={{ color: 'var(--cs-warning)' }} aria-hidden="true" />
             <h2 id="admin-sim-heading" className="h5 fw-bold mb-0">
-              Server-Side Demo Simulation Engine
+              Demo Simulation Engine
             </h2>
           </div>
           <StatusBadge status="DEMO_SIMULATION" labelOverride="DEMO SIMULATION" />
         </div>
 
         <p className="small cs-text-muted mb-3">
-          Moves demo shuttles along configured route coordinates in MongoDB and broadcasts live
-          positions via Socket.IO. Simulated trips are strictly separated from <code>LIVE_GPS</code>.
+          Simulated route loop (separate from <code>LIVE_GPS</code>).
         </p>
 
         <form onSubmit={handleStartSimulation} className="row g-2 align-items-end mb-4">

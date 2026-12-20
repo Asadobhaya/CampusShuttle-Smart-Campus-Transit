@@ -190,8 +190,7 @@ export default function StudentMapSection({
             </h2>
           </div>
           <p className="small cs-text-muted mb-0 mt-1">
-            {selectedRoute.disclaimer ||
-              'Sample academic corridor route for CampusShuttle demonstration; not an official IST transport route.'}
+            Demo corridor route (not official IST schedule).
           </p>
         </div>
 
