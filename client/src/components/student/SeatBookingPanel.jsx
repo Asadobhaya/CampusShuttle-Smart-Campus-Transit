@@ -92,9 +92,10 @@ export default function SeatBookingPanel({
   );
 
   useEffect(() => {
+    if (routeId && routes.some((r) => r._id === routeId)) return;
     if (selectedRouteId && routes.some((r) => r._id === selectedRouteId)) {
       setRouteId(selectedRouteId);
-    } else if (!routeId && routes[0]?._id) {
+    } else if (routes[0]?._id) {
       setRouteId(routes[0]._id);
     }
   }, [selectedRouteId, routes, routeId]);
