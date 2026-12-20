@@ -1,6 +1,6 @@
 # CampusShuttle — Final Viva Preparation Cheat Sheet
 
-**Live Website (Vercel):** `https://campusshuttle-smart-campus-transit.vercel.app`  
+**Live Website (Vercel):** `https://campusshuttle.vercel.app`  
 **Live Backend API (Render):** `https://campusshuttle-smart-campus-transit.onrender.com/api/health`  
 **GitHub Repo:** `https://github.com/Asadobhaya/CampusShuttle-Smart-Campus-Transit`
 
