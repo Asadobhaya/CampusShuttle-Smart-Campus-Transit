@@ -1267,5 +1267,59 @@ h1, h2, h3, h4, .cs-heading {
   }
 }
 
+/* Final visual polish: crisp tabular numerals, elevated photo ring, footer clearance */
+.cs-stat-card .fs-3,
+.cs-dash-kpi .h5,
+.cs-seat-btn,
+.table td,
+.table th {
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-photo-frame {
+  box-shadow: 0 18px 42px rgba(20, 43, 74, 0.16), 0 0 0 1px rgba(20, 43, 74, 0.06);
+}
+
+[data-theme='dark'] .cs-photo-frame {
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(45, 212, 191, 0.16);
+}
+
+.cs-card-interactive {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cs-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(20, 43, 74, 0.12);
+}
+
+[data-theme='dark'] .cs-card-interactive:hover {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.cs-btn-primary {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.cs-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(8, 127, 140, 0.28);
+}
+
+.cs-tab-strip::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+
+.cs-tab-strip::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+
+footer {
+  padding-bottom: 3.5rem !important;
+}
+
 
 
